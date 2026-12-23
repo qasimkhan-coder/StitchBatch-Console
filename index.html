@@ -1,320 +1,454 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trescon Ent. Production App</title>
-    <style>
-        :root {
-            --bg: #e9eff7;
-            --card: #ffffff;
-            --ink: #0f172a;
-            --muted: #64748b;
-            --line: #e2e8f0;
-            --primary: #1d4ed8;
-            --primary-dark: #1e40af;
-            --teal: #0f766e;
-            --danger-bg: #fef2f2;
-            --danger-line: #fecaca;
-            --danger: #dc2626;
-        }
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        body {
-            margin: 0; padding: 18px 14px; min-height: 100vh;
-            background: radial-gradient(circle at top right, #dbeafe 0%, #e9eff7 45%, #f1f5f9 100%);
-            color: var(--ink); display: flex; justify-content: center; align-items: flex-start;
-        }
-        .app {
-            width: 100%; max-width: 490px; background: var(--card); border-radius: 24px;
-            padding: 20px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.10); border: 1px solid rgba(255,255,255,0.8);
-        }
-        .hero-header {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
-            border-radius: 18px; padding: 22px 20px; color: #fff; margin-bottom: 18px; position: relative; overflow: hidden;
-        }
-        .brand-row { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
-        .brand-logo {
-            width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,0.16);
-            border: 1px solid rgba(255,255,255,0.28); display: flex; align-items: center; justify-content: center;
-            font-size: 18px; font-weight: 900;
-        }
-        .hero-title { margin: 0; font-size: 19px; font-weight: 800; }
-        .hero-sub { margin: 4px 0 0 0; font-size: 12.5px; color: rgba(255,255,255,0.78); }
-        .dept-section-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin: 0 0 10px 4px; }
-        .dept-list { display: flex; flex-direction: column; gap: 10px; }
-        .dept-card {
-            width: 100%; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 16px; background: #f8fafc;
-            display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
-        }
-        .dept-card:hover { border-color: var(--primary); background: #eff6ff; }
-        .dept-left { display: flex; align-items: center; gap: 12px; }
-        .dept-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; background: #dbeafe; color: var(--primary); }
-        .dept-name { font-size: 14.5px; font-weight: 800; }
-        .dept-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
-        .dept-arrow { width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-weight: 700; }
-        .dept-skeleton { padding: 16px; border-radius: 14px; background: #f1f5f9; color: var(--muted); text-align: center; font-size: 13px; font-weight: 600; }
-        .login-footer { text-align: center; font-size: 11.5px; color: #94a3b8; margin-top: 18px; font-weight: 600; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trescon Ent. Leather Dept.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef2ff;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --teal: #0f766e;
+      --danger-bg: #fef2f2;
+      --danger-line: #fecaca;
+      --danger: #dc2626;
+    }
 
-        .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 8px; flex-wrap: wrap; }
-        .title { margin: 0; font-size: 18px; font-weight: 800; }
-        .pill-stats { display: flex; gap: 6px; font-size: 11px; font-weight: 700; align-items: center; }
-        .stat { background: #f1f5f9; color: #334155; padding: 5px 9px; border-radius: 999px; }
-        .dept-badge { font-size: 11px; font-weight: 700; color: var(--primary); background: #dbeafe; padding: 4px 9px; border-radius: 999px; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'DM Sans', sans-serif;
+    }
 
-        .section { background: #f8fafc; border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
-        .section.scan-zone { background: linear-gradient(155deg, #eff6ff, #f8faff); border: 1.5px dashed #60a5fa; }
-        .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-        .lbl { font-size: 12px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.4px; }
-        .scan-zone .lbl { color: var(--primary); }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px 14px;
+      background:
+        radial-gradient(at 0% 0%, #fed7aa 0px, transparent 50%),
+        radial-gradient(at 100% 0%, #bae6fd 0px, transparent 50%),
+        radial-gradient(at 100% 100%, #bbf7d0 0px, transparent 50%),
+        radial-gradient(at 0% 100%, #fde68a 0px, transparent 50%),
+        var(--bg);
+      color: var(--ink);
+    }
 
-        .avail-bar {
-            display: none; margin-top: 10px; padding: 9px 12px; border-radius: 12px;
-            background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
-            font-size: 12px; font-weight: 800; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-        }
-        .avail-bar.show { display: flex; }
-        .avail-bar.warn { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .card-shell {
+      width: 100%;
+      max-width: 490px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 32px;
+      padding: 24px 20px 22px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 24px 55px rgba(15, 23, 42, 0.12);
+    }
 
-        .seg { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; background: #e2e8f0; padding: 3px; border-radius: 11px; min-width: 156px; }
-        .seg-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: #fff; border-radius: 8px; transition: transform 0.24s; pointer-events: none; }
-        .seg.right .seg-thumb { transform: translateX(100%); }
-        .seg button { position: relative; z-index: 1; border: none; background: transparent; padding: 6px 10px; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; border-radius: 8px; }
-        .seg button.active { color: var(--primary); }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-        .input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 11px; font-size: 14px; background: #fff; color: var(--ink); outline: none; margin-top: 8px; }
-        .input[readonly] { background: #f1f5f9; font-weight: 700; }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
-        .actions { display: flex; gap: 8px; margin-top: 12px; }
-        .btn { border: none; border-radius: 11px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-primary { flex: 1; background: var(--primary); color: #fff; }
-        .btn-reset { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-line); padding: 10px 18px; }
-        .btn-teal { background: var(--teal); color: #fff; }
-        .btn-ghost { background: #f1f5f9; color: #334155; border: 1px solid var(--line); }
+    .logo {
+      width: 48px; height: 48px; border-radius: 16px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 22px rgba(249, 115, 22, 0.28); flex-shrink: 0;
+    }
 
-        .trigger { width: 100%; padding: 11px 13px; border: 1px solid #cbd5e1; border-radius: 11px; background: #fff; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left; }
-        .trigger.locked { opacity: 0.55; cursor: not-allowed; background: #f1f5f9; }
-        .avatar { width: 26px; height: 26px; border-radius: 50%; background: #dbeafe; color: var(--primary); font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
-        .trigger-left { display: flex; align-items: center; gap: 9px; }
+    .brand h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 18px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.2;
+    }
 
-        .split-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-        .stepper { display: flex; align-items: center; flex: 1; height: 42px; border: 1px solid #cbd5e1; border-radius: 11px; overflow: hidden; background: #fff; }
-        .stepper button { width: 38px; height: 100%; border: none; background: #f8fafc; font-size: 18px; font-weight: 700; cursor: pointer; }
-        .stepper input { width: 100%; border: none; text-align: center; font-size: 15px; font-weight: 800; outline: none; background: #fff; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600; }
 
-        .toast { display: none; margin-bottom: 10px; padding: 9px 12px; border-radius: 10px; background: var(--danger-bg); border: 1px solid var(--danger-line); color: #b91c1c; font-size: 12px; font-weight: 700; }
-        .toast.ok { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
-        .toast.show { display: block; }
+    .pill-live {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px;
+      background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 700;
+    }
+    .pill-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #16a34a; }
 
-        .batch-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
-        .batch-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-        .code-tag { font-size: 12px; font-weight: 800; color: var(--primary); background: #dbeafe; padding: 2px 8px; border-radius: 999px; }
-        .qty-tag { font-size: 12px; font-weight: 800; color: #0f766e; background: #ccfbf1; padding: 2px 8px; border-radius: 999px; }
-        .mini-actions { display: flex; gap: 6px; align-items: center; }
-        .mini-btn { border: 1px solid var(--line); background: #f8fafc; color: #334155; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; cursor: pointer; }
-        .icon-x { width: 28px; height: 28px; border: none; background: transparent; color: #94a3b8; font-size: 15px; cursor: pointer; border-radius: 7px; }
-        .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-        .chip { font-size: 12px; font-weight: 600; background: #f1f5f9; padding: 3px 8px; border-radius: 8px; }
+    .prompt-box {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 16px;
+      background: #f8fafc; border: 1px solid var(--line);
+      font-size: 12.5px; color: #475569; margin-bottom: 18px;
+    }
+    .prompt-box svg { color: #ea580c; flex-shrink: 0; }
 
-        .submit-bar { display: flex; gap: 8px; margin-top: 8px; }
-        .submit-bar .btn-primary { padding: 13px; font-size: 15px; }
-        .report { display: none; margin-top: 14px; background: #0f172a; color: #e2e8f0; border-radius: 14px; padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; white-space: pre-wrap; }
+    .section-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 4px; margin-bottom: 10px;
+    }
+    .section-row span {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.1px; color: #64748b;
+    }
 
-        .backdrop { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(15,23,42,0.55); align-items: center; justify-content: center; padding: 16px; }
-        .backdrop.show { display: flex; }
-        .modal { width: 100%; max-width: 370px; background: #fff; border-radius: 18px; padding: 16px; }
-        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 800; }
-        .list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
-        .pick-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border: 1px solid var(--line); border-radius: 11px; background: #fff; cursor: pointer; font-weight: 600; }
-        .pick-btn.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
-        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-        .cal-wd { font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; }
-        .cal-d { height: 34px; border: none; border-radius: 8px; background: transparent; font-weight: 600; cursor: pointer; }
-        .cal-d.muted { color: #94a3b8; }
-        .cal-d.sel { background: var(--primary); color: #fff; }
-        .video-box { position: relative; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; background: #0f172a; }
-        .video-box video { width: 100%; height: 100%; object-fit: cover; }
-        .laser { position: absolute; left: 10%; right: 10%; top: 50%; height: 2px; background: #ef4444; }
-    </style>
-    <script src="https://unpkg.com/@zxing/library@latest/umd/index.min.js"></script>
+    .dept {
+      width: 100%; display: flex; align-items: center; gap: 14px;
+      padding: 15px 16px; border-radius: 20px; background: #ffffff;
+      border: 1px solid var(--line); cursor: pointer; text-align: left;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dept:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09); border-color: #fdba74; }
+
+    .icon-tile {
+      width: 48px; height: 48px; border-radius: 15px;
+      display: flex; align-items: center; justify-content: center; color: #ffffff; flex-shrink: 0;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      box-shadow: 0 8px 18px rgba(249, 115, 22, 0.28);
+    }
+    .dept-text { flex: 1; min-width: 0; }
+    .dept-text h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .dept-text p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .chevron {
+      width: 34px; height: 34px; border-radius: 11px; background: #f1f5f9;
+      color: #475569; display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s ease; flex-shrink: 0;
+    }
+    .dept:hover .chevron { background: var(--ink); color: #ffffff; transform: translateX(3px); }
+
+    .footer {
+      margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line);
+      text-align: center; font-size: 11.5px; color: var(--muted); font-weight: 500;
+    }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
+    .title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17.5px; font-weight: 800; }
+    .pill-stats { display: flex; gap: 6px; font-size: 11px; font-weight: 700; align-items: center; }
+    .stat { background: #f1f5f9; color: #334155; padding: 5px 9px; border-radius: 999px; }
+    .dept-badge { font-size: 11px; font-weight: 700; color: var(--primary); background: #ffedd5; padding: 4px 9px; border-radius: 999px; }
+
+    .section { background: #f8fafc; border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
+    .section.scan-zone { background: linear-gradient(155deg, #fff7ed, #ffffff); border: 1.5px dashed #fb923c; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .lbl { font-size: 11.5px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; }
+    .scan-zone .lbl { color: var(--primary); }
+
+    .avail-bar {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+      font-size: 12px; font-weight: 700; flex-direction: column; gap: 4px;
+    }
+    .avail-bar.show { display: flex; }
+    .avail-bar.warn { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .avail-line-main { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 800; }
+    .avail-line-sub { font-size: 11.5px; font-weight: 600; opacity: 0.92; word-break: break-word; }
+
+    .seg { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; background: #e2e8f0; padding: 3px; border-radius: 11px; min-width: 156px; }
+    .seg-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: #fff; border-radius: 8px; transition: transform 0.24s; pointer-events: none; }
+    .seg.right .seg-thumb { transform: translateX(100%); }
+    .seg button { position: relative; z-index: 1; border: none; background: transparent; padding: 6px 10px; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; border-radius: 8px; }
+    .seg button.active { color: var(--primary); }
+
+    .input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14px; background: #fff; color: var(--ink); outline: none; margin-top: 8px; }
+    .input[readonly] { background: #f1f5f9; font-weight: 700; }
+
+    .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn { border: none; border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { flex: 1; background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-reset { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-line); padding: 10px 16px; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-ghost { background: #f1f5f9; color: #334155; border: 1px solid var(--line); }
+
+    .trigger { width: 100%; padding: 11px 13px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left; }
+    .trigger.locked { opacity: 0.55; cursor: not-allowed; background: #f1f5f9; }
+    .avatar { width: 26px; height: 26px; border-radius: 50%; background: #ffedd5; color: var(--primary); font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .trigger-left { display: flex; align-items: center; gap: 9px; }
+
+    .split-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .stepper { display: flex; align-items: center; flex: 1; height: 42px; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #fff; }
+    .stepper button { width: 38px; height: 100%; border: none; background: #f8fafc; font-size: 18px; font-weight: 700; cursor: pointer; }
+    .stepper input { width: 100%; border: none; text-align: center; font-size: 15px; font-weight: 800; outline: none; background: #fff; }
+
+    .toast { display: none; margin-bottom: 10px; padding: 9px 12px; border-radius: 10px; background: var(--danger-bg); border: 1px solid var(--danger-line); color: #b91c1c; font-size: 12px; font-weight: 700; }
+    .toast.ok { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+    .toast.show { display: block; }
+
+    .batch-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+    .batch-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .code-tag { font-size: 12px; font-weight: 800; color: var(--primary); background: #ffedd5; padding: 2px 8px; border-radius: 999px; }
+    .qty-tag { font-size: 12px; font-weight: 800; color: #0f766e; background: #ccfbf1; padding: 2px 8px; border-radius: 999px; }
+    .mini-actions { display: flex; gap: 6px; align-items: center; }
+    .mini-btn { border: 1px solid var(--line); background: #f8fafc; color: #334155; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; cursor: pointer; }
+    .icon-x { width: 28px; height: 28px; border: none; background: transparent; color: #94a3b8; font-size: 15px; cursor: pointer; border-radius: 7px; }
+
+    .submit-bar { display: flex; gap: 8px; margin-top: 8px; }
+    .submit-bar .btn-primary { padding: 13px; font-size: 15px; }
+    .report { display: none; margin-top: 14px; background: #0f172a; color: #e2e8f0; border-radius: 14px; padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; white-space: pre-wrap; }
+
+    .backdrop { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(15,23,42,0.55); align-items: center; justify-content: center; padding: 16px; }
+    .backdrop.show { display: flex; }
+    .modal { width: 100%; max-width: 375px; background: #fff; border-radius: 20px; padding: 16px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 800; }
+    .list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+    .pick-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border: 1px solid var(--line); border-radius: 11px; background: #fff; cursor: pointer; font-weight: 600; }
+    .pick-btn.active { border-color: var(--primary); background: #fff7ed; color: var(--primary); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-wd { font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .cal-d { height: 34px; border: none; border-radius: 8px; background: transparent; font-weight: 600; cursor: pointer; }
+    .cal-d.muted { color: #94a3b8; }
+    .cal-d.sel { background: var(--primary); color: #fff; }
+    .video-box { position: relative; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; background: #0f172a; }
+    .video-box video { width: 100%; height: 100%; object-fit: cover; }
+    .laser { position: absolute; left: 10%; right: 10%; top: 50%; height: 2px; background: #ef4444; }
+  </style>
+  <script src="https://unpkg.com/@zxing/library@latest/umd/index.min.js"></script>
 </head>
 <body>
-<div class="app">
+  <div class="card-shell">
     <div id="deptScreen">
-        <div class="hero-header">
-            <div class="brand-row">
-                <div class="brand-logo">TE</div>
-                <div>
-                    <h1 class="hero-title">Trescon Ent. Production App</h1>
-                    <p class="hero-sub">Select your department & enter PIN to sign in</p>
-                </div>
-            </div>
+      <div class="top-bar">
+        <div class="brand">
+          <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 20h20"/>
+              <path d="M5 20V8l5 3V8l5 3V4h4v16"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Trescon Ent.</h1>
+            <p>Leather Department</p>
+          </div>
         </div>
-        <div class="dept-section-label">Active Departments</div>
-        <div class="dept-list" id="deptList">
-            <div class="dept-skeleton">Loading departments...</div>
+        <div class="pill-live">Online</div>
+      </div>
+
+      <div class="prompt-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span>Tap Leather Department &amp; enter PIN to sign in</span>
+      </div>
+
+      <div class="section-row">
+        <span>Active Department</span>
+        <span>1 Available</span>
+      </div>
+
+      <button class="dept" type="button" onclick="openPinModal()">
+        <div class="icon-tile">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 7v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V7l-8-5z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
         </div>
-        <div class="login-footer">Trescon Enterprises • Factory Floor System</div>
+        <div class="dept-text">
+          <h2>Leather Department</h2>
+          <p>Cutting &amp; issuing access</p>
+        </div>
+        <div class="chevron">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </div>
+      </button>
+
+      <div class="footer">Trescon Enterprises • Leather Dept.</div>
     </div>
 
     <div id="mainApp" style="display:none;">
-        <div class="topbar">
-            <div>
-                <h1 class="title">Trescon Ent. Production App</h1>
-                <div style="margin-top:5px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                    <span class="dept-badge" id="activeDeptBadge">--</span>
-                    <button type="button" class="mini-btn" onclick="logout()">Switch</button>
-                </div>
-            </div>
-            <div class="pill-stats">
-                <span class="stat" id="statCodes">0 Codes</span>
-                <span class="stat" id="statQty">0 Qty</span>
-            </div>
+      <div class="topbar">
+        <div>
+          <h1 class="title">Trescon Ent. Leather Dept.</h1>
+          <div style="margin-top:5px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="dept-badge" id="activeDeptBadge">LEATHER DEPARTMENT</span>
+            <button type="button" class="mini-btn" onclick="logout()">Switch</button>
+          </div>
         </div>
-
-        <div class="section scan-zone">
-            <div class="row-between">
-                <span class="lbl">Barcode</span>
-                <div class="seg" id="entrySeg">
-                    <span class="seg-thumb"></span>
-                    <button type="button" class="active" id="mScan" onclick="setEntryMode('scan')">Scan Mode</button>
-                    <button type="button" id="mManual" onclick="setEntryMode('manual')">Manual</button>
-                </div>
-            </div>
-            <input type="text" class="input" id="rawInput" inputmode="none" placeholder="Ready to scan...">
-            <input type="text" class="input" id="finalCode" readonly placeholder="Scanned barcode">
-            <div class="actions">
-                <button type="button" class="btn btn-primary" id="btnScan" onclick="openScanner()">New Scan</button>
-                <button type="button" class="btn btn-primary" id="btnAddCode" style="display:none;" onclick="pushManualCode()">Add Code</button>
-                <button type="button" class="btn btn-reset" onclick="resetAll()">Reset</button>
-            </div>
-            <div class="avail-bar" id="availBar">
-                <span id="availText">Available: --</span>
-                <span id="availMeta"></span>
-            </div>
-            <div class="chips" id="codeChips"></div>
+        <div class="pill-stats">
+          <span class="stat" id="statCodes">0 Codes</span>
+          <span class="stat" id="statQty">0 Qty</span>
         </div>
+      </div>
 
-        <div class="section">
-            <span class="lbl">Employee & Date</span>
-            <button type="button" class="trigger locked" id="stitcherBtn" style="margin-top:8px;" onclick="openStitcher()">
-                <span class="trigger-left" id="stitcherLabel"><span style="color:var(--muted);">Select after barcode</span></span>
-                <span>▾</span>
-            </button>
-
-            <button type="button" class="trigger" style="margin-top:8px;" onclick="openCalendar()">
-                <span id="dtLabel">--</span>
-                <span>📅</span>
-            </button>
-
-            <div class="split-row">
-                <div class="stepper">
-                    <button type="button" onclick="stepAssignQty(-1)">−</button>
-                    <input type="number" id="assignQty" value="1" min="1" onchange="clampAssignQty()">
-                    <button type="button" onclick="stepAssignQty(1)">+</button>
-                </div>
-                <button type="button" class="btn btn-teal" style="height:42px; padding:0 16px;" onclick="assignDirect()">Assign</button>
-                <button type="button" class="btn btn-ghost" style="height:42px; padding:0 12px;" onclick="assignRemaining()">All Left</button>
-            </div>
+      <div class="section scan-zone">
+        <div class="row-between">
+          <span class="lbl">Barcode</span>
+          <div class="seg" id="entrySeg">
+            <span class="seg-thumb"></span>
+            <button type="button" class="active" id="mScan" onclick="setEntryMode('scan')">Scan Mode</button>
+            <button type="button" id="mManual" onclick="setEntryMode('manual')">Manual</button>
+          </div>
         </div>
-
-        <div class="section">
-            <div class="row-between" style="margin-bottom:10px;">
-                <span class="lbl">Assigned Batch</span>
-                <div class="mini-actions">
-                    <button type="button" class="mini-btn" onclick="undoBatch()">Undo</button>
-                </div>
-            </div>
-            <div class="toast" id="toast"></div>
-            <div id="batchList"></div>
-        </div>
-
-        <div class="submit-bar">
-            <button type="button" class="btn btn-primary" id="btnSubmit" onclick="submitBatch()">Submit</button>
-            <button type="button" class="btn btn-ghost" onclick="copyReport()">Copy</button>
-        </div>
-        <div class="report" id="report"></div>
-    </div>
-</div>
-
-<div class="backdrop" id="pinModal" onclick="if(event.target.id==='pinModal') closePinModal()">
-    <div class="modal">
-        <div class="modal-head">
-            <span id="pinModalTitle">Enter PIN</span>
-            <button type="button" class="icon-x" onclick="closePinModal()">✕</button>
-        </div>
-        <input type="password" inputmode="numeric" class="input" id="pinInput" placeholder="Enter your PIN code" style="margin-top:0;">
-        <div class="toast" id="pinToast" style="margin-top:10px; margin-bottom:0;"></div>
+        <input type="text" class="input" id="rawInput" inputmode="none" placeholder="Ready to scan...">
+        <input type="text" class="input" id="finalCode" readonly placeholder="Scanned barcode">
         <div class="actions">
-            <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closePinModal()">Cancel</button>
-            <button type="button" class="btn btn-primary" id="btnVerifyPin" style="flex:1;" onclick="verifyPin()">Verify</button>
+          <button type="button" class="btn btn-primary" id="btnScan" onclick="openScanner()">New Scan</button>
+          <button type="button" class="btn btn-ghost" id="btnGallery" onclick="document.getElementById('galleryFile').click()">Gallery</button>
+          <input type="file" id="galleryFile" accept="image/*" style="display:none;" onchange="scanGalleryImage(event)">
+          <button type="button" class="btn btn-primary" id="btnAddCode" style="display:none;" onclick="pushManualCode()">Add Code</button>
+          <button type="button" class="btn btn-reset" onclick="resetAll()">Reset</button>
         </div>
-    </div>
-</div>
+        <div class="avail-bar" id="availBar">
+          <div class="avail-line-main">
+            <span id="availText">Available: --</span>
+            <span id="availMeta"></span>
+          </div>
+          <div class="avail-line-sub" id="availDetails"></div>
+        </div>
+      </div>
 
-<div class="backdrop" id="scanModal" onclick="if(event.target.id==='scanModal') closeScanner()">
+      <div class="section">
+        <span class="lbl">Employee &amp; Date</span>
+        <button type="button" class="trigger locked" id="stitcherBtn" style="margin-top:8px;" onclick="openStitcher()">
+          <span class="trigger-left" id="stitcherLabel"><span style="color:var(--muted);">Select after barcode</span></span>
+          <span>▾</span>
+        </button>
+
+        <button type="button" class="trigger" style="margin-top:8px;" onclick="openCalendar()">
+          <span id="dtLabel">--</span>
+          <span>📅</span>
+        </button>
+
+        <div class="split-row">
+          <div class="stepper">
+            <button type="button" onclick="stepAssignQty(-1)">−</button>
+            <input type="number" id="assignQty" value="1" min="1" onchange="clampAssignQty()">
+            <button type="button" onclick="stepAssignQty(1)">+</button>
+          </div>
+          <button type="button" class="btn btn-teal" style="height:42px; padding:0 16px;" onclick="assignDirect()">Assign</button>
+          <button type="button" class="btn btn-ghost" style="height:42px; padding:0 12px;" onclick="assignRemaining()">All Left</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="row-between" style="margin-bottom:10px;">
+          <span class="lbl">Assigned Batch</span>
+          <div class="mini-actions">
+            <button type="button" class="mini-btn" onclick="undoBatch()">Undo</button>
+          </div>
+        </div>
+        <div class="toast" id="toast"></div>
+        <div id="batchList"></div>
+      </div>
+
+      <div class="submit-bar">
+        <button type="button" class="btn btn-primary" id="btnSubmit" onclick="submitBatch()">Submit</button>
+        <button type="button" class="btn btn-ghost" onclick="copyReport()">Copy</button>
+      </div>
+      <div class="report" id="report"></div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="pinModal" onclick="if(event.target.id==='pinModal') closePinModal()">
     <div class="modal">
-        <div class="modal-head"><span>Camera Scan</span><button type="button" class="icon-x" onclick="closeScanner()">✕</button></div>
-        <div class="video-box"><video id="video" playsinline muted autoplay></video><div class="laser"></div></div>
-        <div id="scanStatus" style="font-size:12px; color:var(--muted); margin-top:8px;">Initializing...</div>
-        <div class="actions">
-            <button type="button" class="btn btn-ghost" style="flex:1;" onclick="flipCam()">Flip</button>
-            <button type="button" class="btn btn-primary" style="flex:1;" onclick="closeScanner()">Stop</button>
-        </div>
+      <div class="modal-head">
+        <span>Leather Department PIN</span>
+        <button type="button" class="icon-x" onclick="closePinModal()">✕</button>
+      </div>
+      <input type="password" inputmode="numeric" class="input" id="pinInput" placeholder="Enter PIN code" style="margin-top:0;">
+      <div class="toast" id="pinToast" style="margin-top:10px; margin-bottom:0;"></div>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closePinModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnVerifyPin" style="flex:1;" onclick="verifyPin()">Verify</button>
+      </div>
     </div>
-</div>
+  </div>
 
-<div class="backdrop" id="stitcherModal" onclick="if(event.target.id==='stitcherModal') closeStitcher()">
+  <div class="backdrop" id="scanModal" onclick="if(event.target.id==='scanModal') closeScanner()">
     <div class="modal">
-        <div class="modal-head"><span>Select Employee</span><button type="button" class="icon-x" onclick="closeStitcher()">✕</button></div>
-        <input type="text" class="input" id="searchStitcher" placeholder="Search..." oninput="renderStitchers()" style="margin:0 0 10px 0;">
-        <div class="list" id="stitcherList"></div>
+      <div class="modal-head"><span>Camera Scan</span><button type="button" class="icon-x" onclick="closeScanner()">✕</button></div>
+      <div class="video-box"><video id="video" playsinline muted autoplay></video><div class="laser"></div></div>
+      <div id="scanStatus" style="font-size:12px; color:var(--muted); margin-top:8px;">Initializing...</div>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="flipCam()">Flip</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="closeScanner()">Stop</button>
+      </div>
     </div>
-</div>
+  </div>
 
-<div class="backdrop" id="calModal" onclick="if(event.target.id==='calModal') closeCalendar()">
+  <div class="backdrop" id="stitcherModal" onclick="if(event.target.id==='stitcherModal') closeStitcher()">
     <div class="modal">
-        <div class="modal-head">
-            <button type="button" class="icon-x" onclick="shiftMonth(-1)">‹</button>
-            <span id="calTitle"></span>
-            <button type="button" class="icon-x" onclick="shiftMonth(1)">›</button>
-        </div>
-        <div class="cal-grid" style="margin-bottom:4px;">
-            <span class="cal-wd">Mon</span><span class="cal-wd">Tue</span><span class="cal-wd">Wed</span>
-            <span class="cal-wd">Thu</span><span class="cal-wd">Fri</span><span class="cal-wd">Sat</span><span class="cal-wd">Sun</span>
-        </div>
-        <div class="cal-grid" id="calDays"></div>
-        <div class="row-between" style="margin-top:12px;">
-            <input type="time" id="calTime" class="input" style="width:120px; margin:0;" onchange="syncTime()">
-            <div class="mini-actions">
-                <button type="button" class="mini-btn" onclick="setToday()">Today</button>
-                <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:12px;" onclick="closeCalendar()">Done</button>
-            </div>
-        </div>
+      <div class="modal-head"><span>Select Employee</span><button type="button" class="icon-x" onclick="closeStitcher()">✕</button></div>
+      <div class="list" id="stitcherList"></div>
     </div>
-</div>
+  </div>
 
-<script>
-    const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzrpj34-PdAKWTKLa-72Ma9U89_ktqcA4vbu-dBjbgore71M0-5mkPx5QIuoIfiZ-pmsw/exec';
+  <div class="backdrop" id="calModal" onclick="if(event.target.id==='calModal') closeCalendar()">
+    <div class="modal">
+      <div class="modal-head">
+        <button type="button" class="icon-x" onclick="shiftMonth(-1)">‹</button>
+        <span id="calTitle"></span>
+        <button type="button" class="icon-x" onclick="shiftMonth(1)">›</button>
+      </div>
+      <div class="cal-grid" style="margin-bottom:4px;">
+        <span class="cal-wd">Mon</span><span class="cal-wd">Tue</span><span class="cal-wd">Wed</span>
+        <span class="cal-wd">Thu</span><span class="cal-wd">Fri</span><span class="cal-wd">Sat</span><span class="cal-wd">Sun</span>
+      </div>
+      <div class="cal-grid" id="calDays"></div>
+      <div class="row-between" style="margin-top:12px;">
+        <input type="time" id="calTime" class="input" style="width:120px; margin:0;" onchange="syncTime()">
+        <div class="mini-actions">
+          <button type="button" class="mini-btn" onclick="setToday()">Today</button>
+          <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:12px;" onclick="closeCalendar()">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzrpj34-PdAKWTKLa-72Ma9U89_ktqcA4vbu-dBjbgore71M0-5mkPx5QIuoIfiZ-pmsw/exec';
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
+    function resolveWebhookUrl() {
+      const saved = localStorage.getItem('TRESCON_LEATHER_EXEC_URL') || '';
+      const fromQuery = new URLSearchParams(window.location.search).get('exec') || '';
+      if (fromQuery && fromQuery.startsWith('https://script.google.com/')) {
+        localStorage.setItem('TRESCON_LEATHER_EXEC_URL', fromQuery);
+        return fromQuery;
+      }
+      if (window.location.href.includes('script.google.com/macros/s/')) {
+        const base = window.location.href.split('?')[0].split('#')[0];
+        if (base.endsWith('/exec')) {
+          localStorage.setItem('TRESCON_LEATHER_EXEC_URL', base);
+          return base;
+        }
+      }
+      return saved || FALLBACK_WEBHOOK_URL;
+    }
+
+    let SHEET_WEBHOOK_URL = resolveWebhookUrl();
     let STITCHERS = [];
-    let pendingDept = '';
 
     const state = {
-        user: '',
-        department: '',
-        entryMode: 'scan',
-        stitcher: '',
-        currentCode: '',
-        availableQty: null,
-        totalQty: 0,
-        codeMeta: {},
-        date: new Date(),
-        viewY: new Date().getFullYear(),
-        viewM: new Date().getMonth(),
-        batch: [],
-        history: []
+      user: '',
+      department: 'LEATHER DEPARTMENT',
+      entryMode: 'scan',
+      stitcher: '',
+      currentCode: '',
+      codeMeta: {},
+      date: new Date(),
+      viewY: new Date().getFullYear(),
+      viewM: new Date().getMonth(),
+      batch: [],
+      history: []
     };
 
     let toastTimer = null, reportTimer = null, stream = null, raf = null, zxing = null, facing = 'environment', scanning = false;
@@ -322,405 +456,348 @@
     const pad = n => String(n).padStart(2, '0');
     const fmtDT = d => `${pad(d.getDate())}-${MONTHS[d.getMonth()]}-${String(d.getFullYear()).slice(-2)} ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     const initials = n => n.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
-    const toTitleCase = str => str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+
+    async function apiPost(payload) {
+      const res = await fetch(SHEET_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data && data.webhookUrl && data.webhookUrl !== SHEET_WEBHOOK_URL) {
+        SHEET_WEBHOOK_URL = data.webhookUrl;
+        localStorage.setItem('TRESCON_LEATHER_EXEC_URL', SHEET_WEBHOOK_URL);
+      }
+      return data;
+    }
 
     function toast(msg, isOk = false) {
-        clearTimeout(toastTimer);
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.toggle('ok', isOk);
-        el.classList.add('show');
-        toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+      clearTimeout(toastTimer);
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.toggle('ok', isOk);
+      el.classList.add('show');
+      toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
     }
 
     function showTempReport(text) {
-        clearTimeout(reportTimer);
-        const el = document.getElementById('report');
-        el.textContent = text;
-        el.style.display = 'block';
-        reportTimer = setTimeout(() => {
-            el.style.display = 'none';
-            el.textContent = '';
-        }, 2000);
+      clearTimeout(reportTimer);
+      const el = document.getElementById('report');
+      el.textContent = text;
+      el.style.display = 'block';
+      reportTimer = setTimeout(() => {
+        el.style.display = 'none';
+        el.textContent = '';
+      }, 2000);
     }
 
-    function renderDepartments(list) {
-        const wrap = document.getElementById('deptList');
-        if (!list.length) {
-            wrap.innerHTML = `<div class="dept-skeleton">No active departments found in USER DATA (C2+).</div>`;
-            return;
-        }
-        wrap.innerHTML = list.map(dept => {
-            const safe = dept.replace(/'/g, "\\'");
-            return `
-                <button type="button" class="dept-card" onclick="openPinModal('${safe}')">
-                    <span class="dept-left">
-                        <span class="dept-icon">${dept.slice(0, 2)}</span>
-                        <span>
-                            <div class="dept-name">${toTitleCase(dept)}</div>
-                            <div class="dept-meta">Department access</div>
-                        </span>
-                    </span>
-                    <span class="dept-arrow">›</span>
-                </button>
-            `;
-        }).join('');
-    }
-
-    async function loadDepartments() {
-        const wrap = document.getElementById('deptList');
-        if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL.includes('PASTE_YOUR')) {
-            wrap.innerHTML = `<div class="dept-skeleton">Paste Web App URL in SHEET_WEBHOOK_URL.</div>`;
-            return;
-        }
-        try {
-            const res = await fetch(SHEET_WEBHOOK_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'departments' })
-            });
-            const data = await res.json();
-            if (!data.ok) return wrap.innerHTML = `<div class="dept-skeleton">${data.error}</div>`;
-            renderDepartments(Array.isArray(data.departments) ? data.departments : []);
-        } catch (_) {
-            wrap.innerHTML = `<div class="dept-skeleton">Connection error. Tap to retry.</div>`;
-            wrap.style.cursor = 'pointer';
-            wrap.onclick = () => { wrap.onclick = null; wrap.style.cursor = ''; loadDepartments(); };
-        }
-    }
-
-    function openPinModal(dept) {
-        pendingDept = dept;
-        document.getElementById('pinModalTitle').textContent = toTitleCase(dept);
-        document.getElementById('pinInput').value = '';
-        document.getElementById('pinToast').classList.remove('show');
-        document.getElementById('pinModal').classList.add('show');
-        setTimeout(() => document.getElementById('pinInput').focus(), 100);
+    function openPinModal() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinToast').classList.remove('show');
+      document.getElementById('pinModal').classList.add('show');
+      setTimeout(() => document.getElementById('pinInput').focus(), 100);
     }
     function closePinModal() { document.getElementById('pinModal').classList.remove('show'); }
     function showPinError(msg) { const t = document.getElementById('pinToast'); t.textContent = msg; t.classList.add('show'); }
 
     async function verifyPin() {
-        const pin = document.getElementById('pinInput').value.trim();
-        if (!pin) return showPinError('Please enter PIN.');
-        const btn = document.getElementById('btnVerifyPin');
-        btn.disabled = true; btn.textContent = 'Checking...';
-        try {
-            const res = await fetch(SHEET_WEBHOOK_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'login', department: pendingDept, pin })
-            });
-            const data = await res.json();
-            if (!data.ok) return showPinError(data.error || 'Access denied.');
-            state.user = data.userName;
-            state.department = data.department;
-            STITCHERS = Array.isArray(data.employees) ? data.employees : [];
-            document.getElementById('activeDeptBadge').textContent = `${data.department} • ${data.userName}`;
-            closePinModal();
-            document.getElementById('deptScreen').style.display = 'none';
-            document.getElementById('mainApp').style.display = 'block';
-            resetAll();
-        } catch (err) {
-            showPinError('Connection failed: ' + err.message);
-        } finally {
-            btn.disabled = false; btn.textContent = 'Verify';
-        }
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!pin) return showPinError('Please enter PIN.');
+      const btn = document.getElementById('btnVerifyPin');
+      btn.disabled = true; btn.textContent = 'Checking...';
+      try {
+        const data = await apiPost({ action: 'login', pin });
+        if (!data.ok) return showPinError(data.error || 'Access denied.');
+        state.user = data.userName;
+        state.department = 'LEATHER DEPARTMENT';
+        STITCHERS = Array.isArray(data.employees) ? data.employees : [];
+        document.getElementById('activeDeptBadge').textContent = `LEATHER DEPARTMENT • ${data.userName}`;
+        closePinModal();
+        document.getElementById('deptScreen').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        resetAll();
+      } catch (err) {
+        showPinError('Connection failed: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Verify';
+      }
     }
     document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') verifyPin(); });
 
     function logout() {
-        closeScanner();
-        document.getElementById('mainApp').style.display = 'none';
-        document.getElementById('deptScreen').style.display = 'block';
-        loadDepartments();
+      closeScanner();
+      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('deptScreen').style.display = 'block';
     }
 
     function remainingForCode(code) {
-        const meta = state.codeMeta[code];
-        if (!meta || meta.available === null) return null;
-        const batched = state.batch.filter(b => b.code === code).reduce((s, b) => s + b.qty, 0);
-        return Math.max(0, meta.available - batched);
+      const meta = state.codeMeta[code];
+      if (!meta || meta.available === null || meta.available === undefined) return null;
+      const batched = state.batch.filter(b => b.code === code).reduce((s, b) => s + b.qty, 0);
+      return Math.max(0, meta.available - batched);
     }
 
     function renderAvailBar() {
-        const bar = document.getElementById('availBar');
-        const code = state.currentCode;
-        if (!code || !state.codeMeta[code]) {
-            bar.classList.remove('show');
-            return;
-        }
-        const meta = state.codeMeta[code];
-        bar.classList.add('show');
-        if (state.department === 'LEATHER DEPARTMENT') {
-            if (!meta.found) {
-                bar.classList.add('warn');
-                document.getElementById('availText').textContent = 'Barcode not found in LeatherCutting';
-                document.getElementById('availMeta').textContent = '';
-                return;
-            }
-            const rem = remainingForCode(code);
-            bar.classList.toggle('warn', rem <= 0);
-            document.getElementById('availText').textContent = `Available: ${rem} / ${meta.total} pcs`;
-            const sizesText = (meta.items || []).map(x => `${x.size}:${x.qty}`).join(', ');
-            document.getElementById('availMeta').textContent = sizesText || (meta.styles || []).join(', ');
-        } else {
-            bar.classList.remove('warn');
-            document.getElementById('availText').textContent = `Barcode: ${code}`;
-            document.getElementById('availMeta').textContent = '';
-        }
+      const bar = document.getElementById('availBar');
+      const code = state.currentCode;
+      if (!code || !state.codeMeta[code]) {
+        bar.classList.remove('show');
+        return;
+      }
+      const meta = state.codeMeta[code];
+      bar.classList.add('show');
+      if (!meta.found) {
+        bar.classList.add('warn');
+        document.getElementById('availText').textContent = 'Barcode not found in LeatherCutting';
+        document.getElementById('availMeta').textContent = '';
+        document.getElementById('availDetails').textContent = '';
+        return;
+      }
+      const rem = remainingForCode(code);
+      bar.classList.toggle('warn', rem <= 0);
+      const sizesText = (meta.items || []).map(x => `Size ${x.size}: ${x.qty}`).join(' | ');
+      const infoParts = [];
+      if (meta.sheets && meta.sheets.length) infoParts.push(`Sheet ${meta.sheets.join(', ')}`);
+      if (meta.styles && meta.styles.length) infoParts.push(`Article ${meta.styles.join(', ')}`);
+      if (meta.skins && meta.skins.length) infoParts.push(`Skin ${meta.skins.join(', ')}`);
+      if (meta.colors && meta.colors.length) infoParts.push(`Color ${meta.colors.join(', ')}`);
+      document.getElementById('availText').textContent = `Available: ${rem} / ${meta.total} pcs`;
+      document.getElementById('availMeta').textContent = sizesText || '';
+      document.getElementById('availDetails').textContent = infoParts.join(' • ');
     }
 
     async function lookupCode(code) {
-        const clean = String(code || '').trim();
-        state.currentCode = clean;
-        document.getElementById('finalCode').value = clean;
-        document.getElementById('stitcherBtn').classList.toggle('locked', !clean);
-        renderAvailBar();
-        if (!clean) return;
+      const clean = String(code || '').trim();
+      state.currentCode = clean;
+      document.getElementById('finalCode').value = clean;
+      document.getElementById('stitcherBtn').classList.toggle('locked', !clean);
+      renderAvailBar();
+      if (!clean) return;
 
-        try {
-            const res = await fetch(SHEET_WEBHOOK_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'barcodeInfo', department: state.department, code: clean })
-            });
-            const data = await res.json();
-            if (data.ok) {
-                state.codeMeta[clean] = data;
-                renderAvailBar();
-                clampAssignQty();
-            }
-        } catch (_) {}
+      try {
+        const data = await apiPost({ action: 'barcodeInfo', code: clean });
+        if (data.ok) {
+          state.codeMeta[clean] = data;
+          renderAvailBar();
+          clampAssignQty();
+        }
+      } catch (_) {}
     }
 
     function setEntryMode(mode) {
-        state.entryMode = mode;
-        document.getElementById('entrySeg').classList.toggle('right', mode === 'manual');
-        document.getElementById('mScan').classList.toggle('active', mode === 'scan');
-        document.getElementById('mManual').classList.toggle('active', mode === 'manual');
-        const raw = document.getElementById('rawInput');
-        const fin = document.getElementById('finalCode');
-        raw.value = ''; fin.value = '';
-        state.currentCode = '';
-        renderAvailBar();
-        document.getElementById('stitcherBtn').classList.add('locked');
+      state.entryMode = mode;
+      document.getElementById('entrySeg').classList.toggle('right', mode === 'manual');
+      document.getElementById('mScan').classList.toggle('active', mode === 'scan');
+      document.getElementById('mManual').classList.toggle('active', mode === 'manual');
+      const raw = document.getElementById('rawInput');
+      const fin = document.getElementById('finalCode');
+      raw.value = ''; fin.value = '';
+      state.currentCode = '';
+      renderAvailBar();
+      document.getElementById('stitcherBtn').classList.add('locked');
 
-        if (mode === 'scan') {
-            raw.setAttribute('inputmode', 'none');
-            raw.placeholder = 'Ready to scan...';
-            fin.readOnly = true;
-            document.getElementById('btnScan').style.display = 'block';
-            document.getElementById('btnAddCode').style.display = 'none';
-        } else {
-            closeScanner();
-            raw.setAttribute('inputmode', 'text');
-            raw.placeholder = 'Type barcode manually...';
-            fin.readOnly = false;
-            document.getElementById('btnScan').style.display = 'none';
-            document.getElementById('btnAddCode').style.display = 'block';
-            raw.focus();
-        }
+      if (mode === 'scan') {
+        raw.setAttribute('inputmode', 'none');
+        raw.placeholder = 'Ready to scan...';
+        fin.readOnly = true;
+        document.getElementById('btnScan').style.display = 'block';
+        document.getElementById('btnGallery').style.display = 'block';
+        document.getElementById('btnAddCode').style.display = 'none';
+      } else {
+        closeScanner();
+        raw.setAttribute('inputmode', 'text');
+        raw.placeholder = 'Type barcode manually...';
+        fin.readOnly = false;
+        document.getElementById('btnScan').style.display = 'none';
+        document.getElementById('btnGallery').style.display = 'none';
+        document.getElementById('btnAddCode').style.display = 'block';
+        raw.focus();
+      }
     }
 
     document.getElementById('rawInput').addEventListener('input', e => {
-        document.getElementById('finalCode').value = e.target.value;
+      document.getElementById('finalCode').value = e.target.value;
     });
 
     function pushManualCode() {
-        const code = (document.getElementById('finalCode').value || document.getElementById('rawInput').value).trim();
-        if (!code) return;
-        lookupCode(code);
+      const code = (document.getElementById('finalCode').value || document.getElementById('rawInput').value).trim();
+      if (!code) return;
+      lookupCode(code);
     }
 
     function clampAssignQty() {
-        const inp = document.getElementById('assignQty');
-        let v = Math.max(1, parseInt(inp.value, 10) || 1);
-        if (state.department === 'LEATHER DEPARTMENT' && state.currentCode) {
-            const rem = remainingForCode(state.currentCode);
-            if (rem !== null && rem > 0 && v > rem) v = rem;
-        }
-        inp.value = v;
+      const inp = document.getElementById('assignQty');
+      let v = Math.max(1, parseInt(inp.value, 10) || 1);
+      if (state.currentCode) {
+        const rem = remainingForCode(state.currentCode);
+        if (rem !== null && rem > 0 && v > rem) v = rem;
+      }
+      inp.value = v;
     }
 
     function stepAssignQty(d) {
-        const inp = document.getElementById('assignQty');
-        let v = Math.max(1, (parseInt(inp.value, 10) || 1) + d);
-        if (state.department === 'LEATHER DEPARTMENT' && state.currentCode) {
-            const rem = remainingForCode(state.currentCode);
-            if (rem !== null && v > rem) {
-                toast(`Only ${rem} pcs available for ${state.currentCode}.`);
-                v = Math.max(1, rem);
-            }
+      const inp = document.getElementById('assignQty');
+      let v = Math.max(1, (parseInt(inp.value, 10) || 1) + d);
+      if (state.currentCode) {
+        const rem = remainingForCode(state.currentCode);
+        if (rem !== null && v > rem) {
+          toast(`Only ${rem} pcs available for ${state.currentCode}.`);
+          v = Math.max(1, rem);
         }
-        inp.value = v;
+      }
+      inp.value = v;
     }
 
     function assignRemaining() {
-        if (!state.currentCode) return toast('Scan or enter a barcode first.');
-        const rem = remainingForCode(state.currentCode);
-        if (rem === null || rem <= 0) return toast('No available quantity left.');
-        document.getElementById('assignQty').value = rem;
-        assignDirect();
+      if (!state.currentCode) return toast('Scan or enter a barcode first.');
+      const rem = remainingForCode(state.currentCode);
+      if (rem === null || rem <= 0) return toast('No available quantity left.');
+      document.getElementById('assignQty').value = rem;
+      assignDirect();
     }
 
     function assignDirect() {
-        const code = state.currentCode || (document.getElementById('finalCode').value || document.getElementById('rawInput').value).trim();
-        if (!code) return toast('Please scan or enter a barcode.');
-        if (!state.stitcher) return toast('Please select an employee.');
+      const code = state.currentCode || (document.getElementById('finalCode').value || document.getElementById('rawInput').value).trim();
+      if (!code) return toast('Please scan or enter a barcode.');
+      if (!state.stitcher) return toast('Please select an employee.');
 
-        const qty = Math.max(1, parseInt(document.getElementById('assignQty').value, 10) || 1);
-        if (state.department === 'LEATHER DEPARTMENT') {
-            const meta = state.codeMeta[code];
-            if (!meta || !meta.found) return toast('Barcode not found in LeatherCutting.');
-            const rem = remainingForCode(code);
-            if (rem <= 0) return toast('No available quantity left for this barcode.');
-            if (qty > rem) return toast(`Cannot assign ${qty}. Only ${rem} available.`);
-        }
+      const qty = Math.max(1, parseInt(document.getElementById('assignQty').value, 10) || 1);
+      const meta = state.codeMeta[code];
+      if (!meta || !meta.found) return toast('Barcode not found in LeatherCutting.');
+      const rem = remainingForCode(code);
+      if (rem <= 0) return toast('No available quantity left for this barcode.');
+      if (qty > rem) return toast(`Cannot assign ${qty}. Only ${rem} available.`);
 
-        state.history.push(JSON.parse(JSON.stringify(state.batch)));
-        const existing = state.batch.find(b => b.code === code && b.stitcher === state.stitcher && b.dt === fmtDT(state.date));
-        if (existing) {
-            existing.qty += qty;
-        } else {
-            state.batch.push({
-                id: String(Math.random()),
-                code,
-                stitcher: state.stitcher,
-                dt: fmtDT(state.date),
-                qty
-            });
-        }
-        renderBatch();
-        renderAvailBar();
+      state.history.push(JSON.parse(JSON.stringify(state.batch)));
+      const existing = state.batch.find(b => b.code === code && b.stitcher === state.stitcher && b.dt === fmtDT(state.date));
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        state.batch.push({
+          id: String(Math.random()),
+          code,
+          stitcher: state.stitcher,
+          dt: fmtDT(state.date),
+          qty
+        });
+      }
+      renderBatch();
+      renderAvailBar();
     }
 
     function removeItem(id) {
-        state.history.push(JSON.parse(JSON.stringify(state.batch)));
-        state.batch = state.batch.filter(b => b.id !== id);
-        renderBatch();
-        renderAvailBar();
+      state.history.push(JSON.parse(JSON.stringify(state.batch)));
+      state.batch = state.batch.filter(b => b.id !== id);
+      renderBatch();
+      renderAvailBar();
     }
 
     function undoBatch() {
-        if (!state.history.length) return;
-        state.batch = state.history.pop();
-        renderBatch();
-        renderAvailBar();
+      if (!state.history.length) return;
+      state.batch = state.history.pop();
+      renderBatch();
+      renderAvailBar();
     }
 
     function renderStats() {
-        const codes = new Set(state.batch.map(b => b.code));
-        const qty = state.batch.reduce((s, b) => s + b.qty, 0);
-        document.getElementById('statCodes').textContent = `${codes.size} Codes`;
-        document.getElementById('statQty').textContent = `${qty} Qty`;
+      const codes = new Set(state.batch.map(b => b.code));
+      const qty = state.batch.reduce((s, b) => s + b.qty, 0);
+      document.getElementById('statCodes').textContent = `${codes.size} Codes`;
+      document.getElementById('statQty').textContent = `${qty} Qty`;
     }
 
     function renderBatch() {
-        document.getElementById('batchList').innerHTML = state.batch.map(b => `
-            <div class="batch-card">
-                <div class="batch-head">
-                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                        <span class="code-tag">${b.code}</span>
-                        <strong style="font-size:13px;">${b.stitcher}</strong>
-                        <span class="qty-tag">Qty: ${b.qty}</span>
-                    </div>
-                    <div class="mini-actions">
-                        <button type="button" class="icon-x" onclick="removeItem('${b.id}')">✕</button>
-                    </div>
-                </div>
-                <div style="font-size:11px;color:var(--muted);margin-top:3px;">${b.dt}</div>
+      document.getElementById('batchList').innerHTML = state.batch.map(b => `
+        <div class="batch-card">
+          <div class="batch-head">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="code-tag">${b.code}</span>
+              <strong style="font-size:13px;">${b.stitcher}</strong>
+              <span class="qty-tag">Qty: ${b.qty}</span>
             </div>
-        `).join('');
-        renderStats();
+            <div class="mini-actions">
+              <button type="button" class="icon-x" onclick="removeItem('${b.id}')">✕</button>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;">${b.dt}</div>
+        </div>
+      `).join('');
+      renderStats();
     }
 
     async function submitBatch() {
-        if (!state.batch.length) return toast('No assigned entries to submit.');
-        const btn = document.getElementById('btnSubmit');
-        btn.disabled = true; btn.textContent = 'Saving...';
+      if (!state.batch.length) return toast('No assigned entries to submit.');
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true; btn.textContent = 'Saving...';
 
-        const summaryLines = state.batch.map(b => `${b.code}  ${b.stitcher}  Qty: ${b.qty}`);
-        showTempReport(summaryLines.join('\n'));
+      const summaryLines = state.batch.map(b => `${b.code}  ${b.stitcher}  Qty: ${b.qty}`);
+      showTempReport(summaryLines.join('\n'));
 
-        try {
-            const payload = {
-                action: 'submit',
-                department: state.department,
-                userName: state.user,
-                rows: state.batch.map(b => ({
-                    code: b.code,
-                    person: b.stitcher,
-                    qty: b.qty,
-                    dt: b.dt,
-                    sheetRow: [b.dt, b.code, b.stitcher, 'STD', b.qty, state.department]
-                }))
-            };
-            const res = await fetch(SHEET_WEBHOOK_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            if (!data.ok) {
-                toast(data.error || 'Submit failed.');
-            } else if (data.mode === 'leather') {
-                toast(`Updated ${data.updated} row(s) in LeatherCutting.`, true);
-                state.batch = [];
-                renderBatch();
-                if (state.currentCode) await lookupCode(state.currentCode);
-            } else {
-                toast(`Saved ${data.count} row(s) to DATA.`, true);
-                state.batch = [];
-                renderBatch();
-            }
-        } catch (err) {
-            toast('Submit error: ' + err.message);
-        } finally {
-            btn.disabled = false; btn.textContent = 'Submit';
+      try {
+        const payload = {
+          action: 'submit',
+          department: 'LEATHER DEPARTMENT',
+          userName: state.user,
+          rows: state.batch.map(b => ({
+            code: b.code,
+            person: b.stitcher,
+            qty: b.qty,
+            dt: b.dt
+          }))
+        };
+        const data = await apiPost(payload);
+        if (!data.ok) {
+          toast(data.error || 'Submit failed.');
+        } else {
+          toast(`Updated ${data.updated} row(s) in LeatherCutting.`, true);
+          state.batch = [];
+          renderBatch();
+          if (state.currentCode) await lookupCode(state.currentCode);
         }
+      } catch (err) {
+        toast('Submit error: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Submit';
+      }
     }
 
     function copyReport() {
-        const txt = state.batch.map(b => `${b.code}  ${b.stitcher}  Qty: ${b.qty}`).join('\n');
-        if (txt && navigator.clipboard) navigator.clipboard.writeText(txt);
+      const txt = state.batch.map(b => `${b.code}  ${b.stitcher}  Qty: ${b.qty}`).join('\n');
+      if (txt && navigator.clipboard) navigator.clipboard.writeText(txt);
     }
 
     function resetAll() {
-        closeScanner();
-        state.batch = [];
-        state.stitcher = '';
-        state.currentCode = '';
-        state.date = new Date();
-        state.viewY = state.date.getFullYear();
-        state.viewM = state.date.getMonth();
-        document.getElementById('stitcherLabel').innerHTML = `<span style="color:var(--muted);">Select after barcode</span>`;
-        setEntryMode('scan');
-        renderCal();
-        renderBatch();
+      closeScanner();
+      state.batch = [];
+      state.stitcher = '';
+      state.currentCode = '';
+      state.date = new Date();
+      state.viewY = state.date.getFullYear();
+      state.viewM = state.date.getMonth();
+      document.getElementById('stitcherLabel').innerHTML = `<span style="color:var(--muted);">Select after barcode</span>`;
+      setEntryMode('scan');
+      renderCal();
+      renderBatch();
     }
 
     function openStitcher() {
-        if (!state.currentCode) return toast('Scan or enter barcode first.');
-        document.getElementById('searchStitcher').value = '';
-        renderStitchers();
-        document.getElementById('stitcherModal').classList.add('show');
+      if (!state.currentCode) return toast('Scan or enter barcode first.');
+      renderStitchers();
+      document.getElementById('stitcherModal').classList.add('show');
     }
     function closeStitcher() { document.getElementById('stitcherModal').classList.remove('show'); }
     function renderStitchers() {
-        const q = document.getElementById('searchStitcher').value.toLowerCase();
-        const filtered = STITCHERS.filter(n => n.toLowerCase().includes(q));
-        document.getElementById('stitcherList').innerHTML = filtered.map(n => `
-            <button type="button" class="pick-btn ${n===state.stitcher?'active':''}" onclick="pickStitcher('${n.replace(/'/g,"\\'")}')">
-                <span class="trigger-left"><span class="avatar">${initials(n)}</span><span>${n}</span></span>
-                <span>${n===state.stitcher?'✓':''}</span>
-            </button>
-        `).join('');
+      document.getElementById('stitcherList').innerHTML = STITCHERS.map(n => `
+        <button type="button" class="pick-btn ${n===state.stitcher?'active':''}" onclick="pickStitcher('${n.replace(/'/g,"\\'")}')">
+          <span class="trigger-left"><span class="avatar">${initials(n)}</span><span>${n}</span></span>
+          <span>${n===state.stitcher?'✓':''}</span>
+        </button>
+      `).join('');
     }
     function pickStitcher(n) {
-        state.stitcher = n;
-        document.getElementById('stitcherLabel').innerHTML = `<span class="avatar">${initials(n)}</span><span>${n}</span>`;
-        closeStitcher();
+      state.stitcher = n;
+      document.getElementById('stitcherLabel').innerHTML = `<span class="avatar">${initials(n)}</span><span>${n}</span>`;
+      closeStitcher();
     }
 
     function openCalendar() { renderCal(); document.getElementById('calModal').classList.add('show'); }
@@ -729,73 +806,126 @@
     function setToday() { const now = new Date(); state.date = new Date(now.getFullYear(), now.getMonth(), now.getDate(), state.date.getHours(), state.date.getMinutes()); state.viewY = state.date.getFullYear(); state.viewM = state.date.getMonth(); renderCal(); }
     function syncTime() { const [h,m] = document.getElementById('calTime').value.split(':').map(Number); state.date.setHours(h||0,m||0,0); document.getElementById('dtLabel').textContent = fmtDT(state.date); }
     function renderCal() {
-        document.getElementById('dtLabel').textContent = fmtDT(state.date);
-        document.getElementById('calTime').value = `${pad(state.date.getHours())}:${pad(state.date.getMinutes())}`;
-        document.getElementById('calTitle').textContent = `${MONTHS[state.viewM]} ${state.viewY}`;
-        const first = new Date(state.viewY, state.viewM, 1);
-        const offset = (first.getDay() + 6) % 7;
-        const dim = new Date(state.viewY, state.viewM + 1, 0).getDate();
-        const prevDim = new Date(state.viewY, state.viewM, 0).getDate();
-        const cells = [];
-        for (let i = offset - 1; i >= 0; i--) cells.push({ d: prevDim - i, muted: true, y: state.viewY, m: state.viewM - 1 });
-        for (let d = 1; d <= dim; d++) cells.push({ d, muted: false, y: state.viewY, m: state.viewM });
-        while (cells.length % 7) cells.push({ d: cells.length - dim - offset + 1, muted: true, y: state.viewY, m: state.viewM + 1 });
-        document.getElementById('calDays').innerHTML = cells.map(c => {
-            const sel = !c.muted && c.d === state.date.getDate() && c.m === state.date.getMonth() && c.y === state.date.getFullYear();
-            return `<button type="button" class="cal-d ${c.muted?'muted':''} ${sel?'sel':''}" onclick="pickDay(${c.y},${c.m},${c.d})">${c.d}</button>`;
-        }).join('');
+      document.getElementById('dtLabel').textContent = fmtDT(state.date);
+      document.getElementById('calTime').value = `${pad(state.date.getHours())}:${pad(state.date.getMinutes())}`;
+      document.getElementById('calTitle').textContent = `${MONTHS[state.viewM]} ${state.viewY}`;
+      const first = new Date(state.viewY, state.viewM, 1);
+      const offset = (first.getDay() + 6) % 7;
+      const dim = new Date(state.viewY, state.viewM + 1, 0).getDate();
+      const prevDim = new Date(state.viewY, state.viewM, 0).getDate();
+      const cells = [];
+      for (let i = offset - 1; i >= 0; i--) cells.push({ d: prevDim - i, muted: true, y: state.viewY, m: state.viewM - 1 });
+      for (let d = 1; d <= dim; d++) cells.push({ d, muted: false, y: state.viewY, m: state.viewM });
+      while (cells.length % 7) cells.push({ d: cells.length - dim - offset + 1, muted: true, y: state.viewY, m: state.viewM + 1 });
+      document.getElementById('calDays').innerHTML = cells.map(c => {
+        const sel = !c.muted && c.d === state.date.getDate() && c.m === state.date.getMonth() && c.y === state.date.getFullYear();
+        return `<button type="button" class="cal-d ${c.muted?'muted':''} ${sel?'sel':''}" onclick="pickDay(${c.y},${c.m},${c.d})">${c.d}</button>`;
+      }).join('');
     }
     function pickDay(y,m,d) { state.date = new Date(y,m,d,state.date.getHours(),state.date.getMinutes()); state.viewY = state.date.getFullYear(); state.viewM = state.date.getMonth(); renderCal(); }
 
-    async function openScanner() {
-        closeScanner();
-        document.getElementById('scanModal').classList.add('show');
-        document.getElementById('scanStatus').textContent = 'Starting camera...';
+    const BARCODE_FORMATS = ['ean_13','ean_8','code_128','code_39','code_93','codabar','itf','upc_a','upc_e','qr_code','data_matrix'];
+
+    async function decodeCanvasWithFallbacks(canvas) {
+      if ('BarcodeDetector' in window) {
         try {
-            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing } }, audio: false });
-            const video = document.getElementById('video');
-            video.srcObject = stream; await video.play();
-            scanning = true;
-            document.getElementById('scanStatus').textContent = 'Point camera at barcode...';
-            if ('BarcodeDetector' in window) {
-                const det = new BarcodeDetector({ formats: ['ean_13','ean_8','code_128','code_39','upc_a','qr_code'] });
-                const loop = async () => {
-                    if (!scanning) return;
-                    try {
-                        const res = await det.detect(video);
-                        if (res && res[0]?.rawValue) {
-                            const code = res[0].rawValue.trim();
-                            document.getElementById('rawInput').value = code;
-                            closeScanner();
-                            await lookupCode(code);
-                            return;
-                        }
-                    } catch (_) {}
-                    raf = requestAnimationFrame(loop);
-                };
-                raf = requestAnimationFrame(loop);
-            } else if (window.ZXing) {
-                zxing = new window.ZXing.BrowserMultiFormatReader();
-                zxing.decodeFromVideoElementContinuously(video, async r => {
-                    if (!scanning || !r) return;
-                    const code = r.getText().trim();
-                    document.getElementById('rawInput').value = code;
-                    closeScanner();
-                    await lookupCode(code);
-                });
+          const det = new BarcodeDetector({ formats: BARCODE_FORMATS });
+          const res = await det.detect(canvas);
+          if (res && res[0]?.rawValue) return res[0].rawValue.trim();
+        } catch (_) {}
+      }
+      if (window.ZXing) {
+        const reader = new window.ZXing.BrowserMultiFormatReader();
+        const tries = [canvas.toDataURL('image/png')];
+        const crop = document.createElement('canvas');
+        crop.width = canvas.width;
+        crop.height = Math.max(120, Math.floor(canvas.height * 0.45));
+        const cctx = crop.getContext('2d');
+        cctx.fillStyle = '#ffffff';
+        cctx.fillRect(0, 0, crop.width, crop.height);
+        cctx.drawImage(canvas, 0, Math.floor((canvas.height - crop.height) / 2), canvas.width, crop.height, 0, 0, crop.width, crop.height);
+        tries.push(crop.toDataURL('image/png'));
+        for (const url of tries) {
+          try {
+            const r = await reader.decodeFromImageUrl(url);
+            if (r && r.getText()) return r.getText().trim();
+          } catch (_) {}
+        }
+      }
+      return '';
+    }
+
+    async function scanGalleryImage(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!file) return;
+      const img = new Image();
+      img.onload = async () => {
+        const canvas = document.createElement('canvas');
+        const scale = img.width < 1200 ? 2 : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const code = await decodeCanvasWithFallbacks(canvas);
+        if (code) {
+          document.getElementById('rawInput').value = code;
+          await lookupCode(code);
+        } else {
+          toast('Excel barcode scan nahi ho saka. Manual ya high-contrast Code 128 use karein.');
+        }
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    async function openScanner() {
+      closeScanner();
+      document.getElementById('scanModal').classList.add('show');
+      document.getElementById('scanStatus').textContent = 'Starting camera...';
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+        const video = document.getElementById('video');
+        video.srcObject = stream; await video.play();
+        scanning = true;
+        document.getElementById('scanStatus').textContent = 'Point camera at barcode...';
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const loop = async () => {
+          if (!scanning) return;
+          try {
+            if (video.readyState >= 2 && video.videoWidth) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const code = await decodeCanvasWithFallbacks(canvas);
+              if (code) {
+                document.getElementById('rawInput').value = code;
+                closeScanner();
+                await lookupCode(code);
+                return;
+              }
             }
-        } catch (e) { document.getElementById('scanStatus').textContent = e.message || 'Camera blocked'; }
+          } catch (_) {}
+          raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+      } catch (e) { document.getElementById('scanStatus').textContent = e.message || 'Camera blocked'; }
     }
     function closeScanner() {
-        scanning = false;
-        if (raf) cancelAnimationFrame(raf);
-        if (zxing) { try { zxing.reset(); } catch (_) {} zxing = null; }
-        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-        document.getElementById('scanModal').classList.remove('show');
+      scanning = false;
+      if (raf) cancelAnimationFrame(raf);
+      if (zxing) { try { zxing.reset(); } catch (_) {} zxing = null; }
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      document.getElementById('scanModal').classList.remove('show');
     }
     function flipCam() { facing = facing === 'environment' ? 'user' : 'environment'; openScanner(); }
 
-    loadDepartments();
-</script>
+    apiPost({ action: 'config' }).catch(() => {});
+  </script>
 </body>
 </html>
