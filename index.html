@@ -947,66 +947,77 @@
     }
 
     async function submitBatch() {
-      if (!state.batch.length) return toast('No assigned entries to submit.');
-      const btn = document.getElementById('btnSubmit');
-      btn.disabled = true;
-      btn.textContent = 'Saving...';
+  if (!state.batch.length) return toast('No assigned entries to submit.');
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
 
-      const rows = state.batch.map(b => ({
-        code: b.code,
-        person: b.stitcher,
-        qty: b.qty,
-        dt: b.dt
-      }));
+  const rows = state.batch.map(b => ({
+    code: b.code,
+    person: b.stitcher,
+    qty: b.qty,
+    dt: b.dt
+  }));
 
-      const summaryLines = state.batch.map(b => `${b.code}  ${b.stitcher}  Qty: ${b.qty}`);
-      showTempReport(summaryLines.join('\n'));
+  const summaryLines = state.batch.map(b => `${b.code}  ${b.stitcher}  Qty: ${b.qty}`);
+  showTempReport(summaryLines.join('\n'));
 
-      if (!navigator.onLine) {
-        const q = getOfflineQueue().concat(rows);
-        setOfflineQueue(q);
-        state.batch = [];
-        renderBatch();
-        toast(`Offline saved (${rows.length} entry). Will auto-sync when online.`, true);
-        btn.disabled = false;
-        btn.textContent = 'Submit';
-        return;
-      }
+  if (!navigator.onLine) {
+    const q = getOfflineQueue().concat(rows);
+    setOfflineQueue(q);
+    state.batch = [];
+    renderBatch();
+    toast(`Offline saved (${rows.length} entry). Will auto-sync when online.`, true);
+    btn.disabled = false;
+    btn.textContent = 'Submit';
+    return;
+  }
 
-      const payload = {
-        action: 'submit',
-        department: 'LEATHER DEPARTMENT',
-        userName: state.user,
-        rows: rows
-      };
+  const payload = {
+    action: 'submit',
+    department: 'LEATHER DEPARTMENT',
+    userName: state.user,
+    rows: rows
+  };
 
-      try {
-        const data = await callGsAction(payload);
-        if (!data || !data.ok) {
-          toast((data && data.error) || 'Submit failed.');
-        } else {
-          toast(`Updated ${data.updated} row(s) in CuttingSheet.`, true);
-          state.batch = [];
-          state.currentCode = '';
-          document.getElementById('rawInput').value = '';
-          document.getElementById('finalCode').value = '';
-          document.getElementById('assignQty').value = 1;
-          document.getElementById('availBar').classList.remove('show');
-          document.getElementById('stitcherBtn').classList.add('locked');
-          renderBatch();
-          refreshCache();
-        }
-      } catch (_) {
-        const q = getOfflineQueue().concat(rows);
-        setOfflineQueue(q);
-        state.batch = [];
-        renderBatch();
-        toast('Response not confirmed — check CuttingSheet or use Sync.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Submit';
-      }
+  async function sendOnce() {
+    try {
+      return await callGsAction(payload);
+    } catch (_) {
+      return await apiPost(payload, 20000);
     }
+  }
+
+  try {
+    let data = await sendOnce();
+    if (!data || !data.ok) {
+      data = await sendOnce();
+    }
+    if (!data || !data.ok) {
+      toast((data && data.error) || 'Submit failed.');
+    } else {
+      toast(`Updated ${data.updated} row(s) in CuttingSheet.`, true);
+      state.batch = [];
+      state.currentCode = '';
+      document.getElementById('rawInput').value = '';
+      document.getElementById('finalCode').value = '';
+      document.getElementById('assignQty').value = 1;
+      document.getElementById('availBar').classList.remove('show');
+      document.getElementById('stitcherBtn').classList.add('locked');
+      renderBatch();
+      refreshCache();
+    }
+  } catch (_) {
+    const q = getOfflineQueue().concat(rows);
+    setOfflineQueue(q);
+    state.batch = [];
+    renderBatch();
+    toast('Response not confirmed — check CuttingSheet or use Sync.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Submit';
+  }
+}
 
     function copyReport() {
       const txt = state.batch.map(b => `${b.code}  ${b.stitcher}  Qty: ${b.qty}`).join('\n');
