@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trescon Ent. Leather Dept.</title>
+  <title>Trescon Ent.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -87,6 +87,8 @@
       background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 700;
     }
     .pill-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #16a34a; }
+    .pill-live.offline { background: #fef3c7; color: #b45309; }
+    .pill-live.offline::before { background: #d97706; }
 
     .prompt-box {
       display: flex; align-items: center; gap: 10px;
@@ -236,7 +238,7 @@
             <p>Leather Department</p>
           </div>
         </div>
-        <div class="pill-live">Online</div>
+        <div class="pill-live" id="netPill">Online</div>
       </div>
 
       <div class="prompt-box">
@@ -244,7 +246,7 @@
           <rect x="3" y="11" width="18" height="11" rx="2"/>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
         </svg>
-        <span>Tap Leather Department &amp; enter PIN to sign in</span>
+        <span id="deptPrompt">Tap Leather Department to sign in</span>
       </div>
 
       <div class="section-row">
@@ -252,7 +254,7 @@
         <span>1 Available</span>
       </div>
 
-      <button class="dept" type="button" onclick="openPinModal()">
+      <button class="dept" type="button" onclick="handleDeptClick()">
         <div class="icon-tile">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2L4 7v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V7l-8-5z"/>
@@ -276,10 +278,11 @@
     <div id="mainApp" style="display:none;">
       <div class="topbar">
         <div>
-          <h1 class="title">Trescon Ent. Leather Dept.</h1>
+          <h1 class="title">Trescon Ent.</h1>
           <div style="margin-top:5px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span class="dept-badge" id="activeDeptBadge">LEATHER DEPARTMENT</span>
+            <span class="dept-badge" id="activeDeptBadge">Leather Department</span>
             <button type="button" class="mini-btn" onclick="logout()">Switch</button>
+            <button type="button" class="mini-btn" id="btnSyncQueue" style="display:none;" onclick="flushOfflineQueue()">Sync (0)</button>
           </div>
         </div>
         <div class="pill-stats">
@@ -414,36 +417,35 @@
   </div>
 
   <script>
-    const FALLBACK_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzrpj34-PdAKWTKLa-72Ma9U89_ktqcA4vbu-dBjbgore71M0-5mkPx5QIuoIfiZ-pmsw/exec';
+    const FALLBACK_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyeilz-p_q6xxGqXwbNYnOLhbnKIXaelThzsBiHQMEIzpUDAUrU68H_iVbNVz1bYGZb/exec';
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const LS_EMPLOYEES = 'TRESCON_EMPLOYEES_CACHE';
+    const LS_BARCODES = 'TRESCON_CUTTING_CACHE';
+    const LS_QUEUE = 'TRESCON_OFFLINE_QUEUE';
+    const LS_PIN_REQ = 'TRESCON_PIN_REQUIRED';
+    const LS_USER = 'TRESCON_LAST_USER';
 
     function resolveWebhookUrl() {
-      const saved = localStorage.getItem('TRESCON_LEATHER_EXEC_URL') || '';
       const fromQuery = new URLSearchParams(window.location.search).get('exec') || '';
       if (fromQuery && fromQuery.startsWith('https://script.google.com/')) {
         localStorage.setItem('TRESCON_LEATHER_EXEC_URL', fromQuery);
         return fromQuery;
       }
-      if (window.location.href.includes('script.google.com/macros/s/')) {
-        const base = window.location.href.split('?')[0].split('#')[0];
-        if (base.endsWith('/exec')) {
-          localStorage.setItem('TRESCON_LEATHER_EXEC_URL', base);
-          return base;
-        }
-      }
-      return saved || FALLBACK_WEBHOOK_URL;
+      localStorage.setItem('TRESCON_LEATHER_EXEC_URL', FALLBACK_WEBHOOK_URL);
+      return FALLBACK_WEBHOOK_URL;
     }
 
     let SHEET_WEBHOOK_URL = resolveWebhookUrl();
-    let STITCHERS = [];
+    let STITCHERS = JSON.parse(localStorage.getItem(LS_EMPLOYEES) || '[]');
+    let PIN_REQUIRED = localStorage.getItem(LS_PIN_REQ) !== 'false';
 
     const state = {
-      user: '',
+      user: localStorage.getItem(LS_USER) || '',
       department: 'LEATHER DEPARTMENT',
       entryMode: 'scan',
       stitcher: '',
       currentCode: '',
-      codeMeta: {},
+      codeMeta: JSON.parse(localStorage.getItem(LS_BARCODES) || '{}'),
       date: new Date(),
       viewY: new Date().getFullYear(),
       viewM: new Date().getMonth(),
@@ -451,25 +453,134 @@
       history: []
     };
 
-    let toastTimer = null, reportTimer = null, stream = null, raf = null, zxing = null, facing = 'environment', scanning = false;
+    let toastTimer = null, reportTimer = null, lookupTimer = null, stream = null, raf = null, zxing = null, facing = 'environment', scanning = false;
 
     const pad = n => String(n).padStart(2, '0');
-    const fmtDT = d => `${pad(d.getDate())}-${MONTHS[d.getMonth()]}-${String(d.getFullYear()).slice(-2)} ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const fmtDT = d => `${pad(d.getDate())}-${MONTHS[d.getMonth()]}-${d.getFullYear()}`;
     const initials = n => n.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
+    const normCode = c => String(c || '').trim().replace(/\s+/g, '');
 
-    async function apiPost(payload) {
-      const res = await fetch(SHEET_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (data && data.webhookUrl && data.webhookUrl !== SHEET_WEBHOOK_URL) {
-        SHEET_WEBHOOK_URL = data.webhookUrl;
-        localStorage.setItem('TRESCON_LEATHER_EXEC_URL', SHEET_WEBHOOK_URL);
+    function updateOnlineStatus() {
+      const pill = document.getElementById('netPill');
+      if (navigator.onLine) {
+        pill.textContent = 'Online';
+        pill.classList.remove('offline');
+      } else {
+        pill.textContent = 'Offline';
+        pill.classList.add('offline');
       }
-      return data;
+      updateQueueBadge();
     }
+
+    function getOfflineQueue() {
+      try { return JSON.parse(localStorage.getItem(LS_QUEUE) || '[]'); } catch (_) { return []; }
+    }
+    function setOfflineQueue(q) {
+      localStorage.setItem(LS_QUEUE, JSON.stringify(q));
+      updateQueueBadge();
+    }
+    function updateQueueBadge() {
+      const q = getOfflineQueue();
+      const btn = document.getElementById('btnSyncQueue');
+      if (q.length > 0) {
+        btn.style.display = 'inline-block';
+        btn.textContent = `Sync (${q.length})`;
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+    function callGsAction(payload) {
+      return new Promise((resolve, reject) => {
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+          return reject(new Error('No script.run'));
+        }
+        const runner = google.script.run
+          .withSuccessHandler(res => resolve(res))
+          .withFailureHandler(err => reject(err));
+        const action = payload.action || 'submit';
+        if (action === 'config') return runner.getConfig();
+        if (action === 'login') return runner.handleLogin(payload.pin);
+        if (action === 'barcodeInfo') return runner.getBarcodeInfo(payload.code);
+        if (action === 'syncCache') return runner.getCacheData();
+        if (action === 'submit') return runner.handleSubmit(payload);
+        reject(new Error('Unknown action'));
+      });
+    }
+
+    async function apiPost(payload, timeoutMs = 15000) {
+      try {
+        return await callGsAction(payload);
+      } catch (_) {}
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal
+        });
+        const data = await res.json();
+        if (data && data.webhookUrl && data.webhookUrl !== SHEET_WEBHOOK_URL) {
+          SHEET_WEBHOOK_URL = data.webhookUrl;
+          localStorage.setItem('TRESCON_LEATHER_EXEC_URL', SHEET_WEBHOOK_URL);
+        }
+        return data;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function refreshCache() {
+      if (!navigator.onLine) return;
+      try {
+        const data = await apiPost({ action: 'syncCache' }, 15000);
+        if (data && data.ok) {
+          if (Array.isArray(data.employees)) {
+            STITCHERS = data.employees;
+            localStorage.setItem(LS_EMPLOYEES, JSON.stringify(STITCHERS));
+          }
+          if (data.barcodes) {
+            state.codeMeta = data.barcodes;
+            localStorage.setItem(LS_BARCODES, JSON.stringify(data.barcodes));
+            renderAvailBar();
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function flushOfflineQueue() {
+      const queue = getOfflineQueue();
+      if (!queue.length) return;
+      if (!navigator.onLine) return toast('Offline now. Sync when back online.');
+      const btn = document.getElementById('btnSyncQueue');
+      btn.disabled = true;
+      btn.textContent = 'Syncing...';
+      try {
+        const res = await apiPost({ action: 'submit', department: 'LEATHER DEPARTMENT', userName: state.user, rows: queue }, 15000);
+        if (res && res.ok) {
+          setOfflineQueue([]);
+          toast(`Synced ${res.updated} offline row(s) to CuttingSheet.`, true);
+          refreshCache();
+        } else {
+          toast((res && res.error) || 'Sync failed.');
+        }
+      } catch (err) {
+        toast('Sync error: ' + (err && err.message ? err.message : 'Network/timeout'));
+      } finally {
+        btn.disabled = false;
+        updateQueueBadge();
+      }
+    }
+
+    window.addEventListener('online', () => {
+      updateOnlineStatus();
+      flushOfflineQueue();
+      refreshCache();
+    });
+    window.addEventListener('offline', updateOnlineStatus);
 
     function toast(msg, isOk = false) {
       clearTimeout(toastTimer);
@@ -491,6 +602,31 @@
       }, 2000);
     }
 
+    function enterMainApp(userName, employees) {
+      state.user = userName || state.user || '';
+      localStorage.setItem(LS_USER, state.user);
+      if (Array.isArray(employees) && employees.length) {
+        STITCHERS = employees;
+        localStorage.setItem(LS_EMPLOYEES, JSON.stringify(STITCHERS));
+      }
+      document.getElementById('activeDeptBadge').textContent = 'Leather Department';
+      closePinModal();
+      document.getElementById('deptScreen').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      resetAll();
+      updateQueueBadge();
+      refreshCache();
+      flushOfflineQueue();
+    }
+
+    function handleDeptClick() {
+      if (!PIN_REQUIRED) {
+        enterMainApp(state.user, STITCHERS);
+      } else {
+        openPinModal();
+      }
+    }
+
     function openPinModal() {
       document.getElementById('pinInput').value = '';
       document.getElementById('pinToast').classList.remove('show');
@@ -502,22 +638,19 @@
 
     async function verifyPin() {
       const pin = document.getElementById('pinInput').value.trim();
-      if (!pin) return showPinError('Please enter PIN.');
+      if (!pin && PIN_REQUIRED) return showPinError('Please enter PIN.');
       const btn = document.getElementById('btnVerifyPin');
       btn.disabled = true; btn.textContent = 'Checking...';
       try {
-        const data = await apiPost({ action: 'login', pin });
+        const data = await apiPost({ action: 'login', pin }, 10000);
         if (!data.ok) return showPinError(data.error || 'Access denied.');
-        state.user = data.userName;
-        state.department = 'LEATHER DEPARTMENT';
-        STITCHERS = Array.isArray(data.employees) ? data.employees : [];
-        document.getElementById('activeDeptBadge').textContent = `LEATHER DEPARTMENT • ${data.userName}`;
-        closePinModal();
-        document.getElementById('deptScreen').style.display = 'none';
-        document.getElementById('mainApp').style.display = 'block';
-        resetAll();
+        enterMainApp(data.userName, data.employees);
       } catch (err) {
-        showPinError('Connection failed: ' + err.message);
+        if (!navigator.onLine && STITCHERS.length > 0) {
+          enterMainApp(state.user, STITCHERS);
+        } else {
+          showPinError('Connection failed: ' + err.message);
+        }
       } finally {
         btn.disabled = false; btn.textContent = 'Verify';
       }
@@ -530,58 +663,94 @@
       document.getElementById('deptScreen').style.display = 'block';
     }
 
+    function findCachedMeta(clean) {
+      if (state.codeMeta[clean]) return state.codeMeta[clean];
+      const noZero = clean.replace(/^0+/, '');
+      if (noZero && state.codeMeta[noZero]) return state.codeMeta[noZero];
+      return null;
+    }
+
     function remainingForCode(code) {
-      const meta = state.codeMeta[code];
+      const meta = findCachedMeta(code);
       if (!meta || meta.available === null || meta.available === undefined) return null;
       const batched = state.batch.filter(b => b.code === code).reduce((s, b) => s + b.qty, 0);
-      return Math.max(0, meta.available - batched);
+      const queued = getOfflineQueue().filter(q => q.code === code).reduce((s, q) => s + (parseInt(q.qty, 10) || 0), 0);
+      return Math.max(0, meta.available - batched - queued);
     }
 
     function renderAvailBar() {
       const bar = document.getElementById('availBar');
       const code = state.currentCode;
-      if (!code || !state.codeMeta[code]) {
+      const meta = code ? findCachedMeta(code) : null;
+      if (!code || !meta) {
         bar.classList.remove('show');
         return;
       }
-      const meta = state.codeMeta[code];
       bar.classList.add('show');
       if (!meta.found) {
         bar.classList.add('warn');
-        document.getElementById('availText').textContent = 'Barcode not found in LeatherCutting';
+        document.getElementById('availText').textContent = 'Barcode not found in CuttingSheet';
         document.getElementById('availMeta').textContent = '';
-        document.getElementById('availDetails').textContent = '';
+        document.getElementById('availDetails').innerHTML = '';
         return;
       }
       const rem = remainingForCode(code);
       bar.classList.toggle('warn', rem <= 0);
       const sizesText = (meta.items || []).map(x => `Size ${x.size}: ${x.qty}`).join(' | ');
-      const infoParts = [];
-      if (meta.sheets && meta.sheets.length) infoParts.push(`Sheet ${meta.sheets.join(', ')}`);
-      if (meta.styles && meta.styles.length) infoParts.push(`Article ${meta.styles.join(', ')}`);
-      if (meta.skins && meta.skins.length) infoParts.push(`Skin ${meta.skins.join(', ')}`);
-      if (meta.colors && meta.colors.length) infoParts.push(`Color ${meta.colors.join(', ')}`);
+      const line1 = [
+        (meta.sheets || []).join(', '),
+        (meta.models || []).join(', ')
+      ].filter(Boolean).join(' ');
+      const line2 = [
+        (meta.skins || []).join(', '),
+        (meta.colors || []).join(', ')
+      ].filter(Boolean).join(' ');
       document.getElementById('availText').textContent = `Available: ${rem} / ${meta.total} pcs`;
       document.getElementById('availMeta').textContent = sizesText || '';
-      document.getElementById('availDetails').textContent = infoParts.join(' • ');
+      document.getElementById('availDetails').innerHTML = `${line1}<br>${line2}`;
     }
 
     async function lookupCode(code) {
-      const clean = String(code || '').trim();
+      const clean = normCode(code);
       state.currentCode = clean;
       document.getElementById('finalCode').value = clean;
       document.getElementById('stitcherBtn').classList.toggle('locked', !clean);
-      renderAvailBar();
-      if (!clean) return;
 
-      try {
-        const data = await apiPost({ action: 'barcodeInfo', code: clean });
-        if (data.ok) {
-          state.codeMeta[clean] = data;
-          renderAvailBar();
-          clampAssignQty();
-        }
-      } catch (_) {}
+      if (!clean) {
+        document.getElementById('availBar').classList.remove('show');
+        return;
+      }
+
+      const hit = findCachedMeta(clean);
+      if (hit) {
+        state.codeMeta[clean] = hit;
+        renderAvailBar();
+        clampAssignQty();
+        return;
+      }
+
+      const bar = document.getElementById('availBar');
+      bar.classList.add('show');
+      bar.classList.remove('warn');
+      document.getElementById('availText').textContent = 'Checking cache / sheet...';
+      document.getElementById('availMeta').textContent = '';
+      document.getElementById('availDetails').textContent = '';
+
+      if (navigator.onLine) {
+        try {
+          const data = await apiPost({ action: 'barcodeInfo', code: clean }, 12000);
+          if (data && data.ok) {
+            state.codeMeta[clean] = data;
+            localStorage.setItem(LS_BARCODES, JSON.stringify(state.codeMeta));
+            renderAvailBar();
+            clampAssignQty();
+            return;
+          }
+        } catch (_) {}
+      }
+
+      bar.classList.add('warn');
+      document.getElementById('availText').textContent = 'Slow/offline: Sync cache or verify code';
     }
 
     function setEntryMode(mode) {
@@ -616,11 +785,36 @@
     }
 
     document.getElementById('rawInput').addEventListener('input', e => {
-      document.getElementById('finalCode').value = e.target.value;
+      const val = e.target.value;
+      document.getElementById('finalCode').value = val;
+      clearTimeout(lookupTimer);
+      const clean = normCode(val);
+      const hit = clean ? findCachedMeta(clean) : null;
+      if (hit) {
+        state.currentCode = clean;
+        state.codeMeta[clean] = hit;
+        document.getElementById('stitcherBtn').classList.remove('locked');
+        renderAvailBar();
+        clampAssignQty();
+      } else if (clean.length >= 4) {
+        lookupTimer = setTimeout(() => lookupCode(clean), 350);
+      } else {
+        state.currentCode = '';
+        document.getElementById('availBar').classList.remove('show');
+        document.getElementById('stitcherBtn').classList.add('locked');
+      }
+    });
+
+    document.getElementById('rawInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(lookupTimer);
+        pushManualCode();
+      }
     });
 
     function pushManualCode() {
-      const code = (document.getElementById('finalCode').value || document.getElementById('rawInput').value).trim();
+      const code = normCode(document.getElementById('finalCode').value || document.getElementById('rawInput').value);
       if (!code) return;
       lookupCode(code);
     }
@@ -656,17 +850,26 @@
       assignDirect();
     }
 
-    function assignDirect() {
-      const code = state.currentCode || (document.getElementById('finalCode').value || document.getElementById('rawInput').value).trim();
+    async function assignDirect() {
+      const code = normCode(state.currentCode || document.getElementById('finalCode').value || document.getElementById('rawInput').value);
       if (!code) return toast('Please scan or enter a barcode.');
       if (!state.stitcher) return toast('Please select an employee.');
 
       const qty = Math.max(1, parseInt(document.getElementById('assignQty').value, 10) || 1);
-      const meta = state.codeMeta[code];
-      if (!meta || !meta.found) return toast('Barcode not found in LeatherCutting.');
-      const rem = remainingForCode(code);
-      if (rem <= 0) return toast('No available quantity left for this barcode.');
-      if (qty > rem) return toast(`Cannot assign ${qty}. Only ${rem} available.`);
+      let meta = findCachedMeta(code);
+
+      if ((!meta || !meta.found) && navigator.onLine) {
+        await lookupCode(code);
+        meta = findCachedMeta(code);
+      }
+
+      if (!meta || !meta.found) {
+        if (navigator.onLine) return toast('Barcode not found in CuttingSheet.');
+      } else {
+        const rem = remainingForCode(code);
+        if (rem <= 0) return toast('No available quantity left for this barcode.');
+        if (qty > rem) return toast(`Cannot assign ${qty}. Only ${rem} available.`);
+      }
 
       state.history.push(JSON.parse(JSON.stringify(state.batch)));
       const existing = state.batch.find(b => b.code === code && b.stitcher === state.stitcher && b.dt === fmtDT(state.date));
@@ -682,7 +885,25 @@
         });
       }
       renderBatch();
-      renderAvailBar();
+
+      const remAfter = remainingForCode(code);
+      if (remAfter !== null && remAfter > 0) {
+        state.currentCode = code;
+        document.getElementById('rawInput').value = code;
+        document.getElementById('finalCode').value = code;
+        document.getElementById('assignQty').value = 1;
+        renderAvailBar();
+        toast(`Added ${code} (${qty}) — ${remAfter} left!`, true);
+      } else {
+        state.currentCode = '';
+        document.getElementById('rawInput').value = '';
+        document.getElementById('finalCode').value = '';
+        document.getElementById('assignQty').value = 1;
+        document.getElementById('availBar').classList.remove('show');
+        document.getElementById('stitcherBtn').classList.add('locked');
+        toast(`Added ${code} (${qty}) — All assigned!`, true);
+        document.getElementById('rawInput').focus();
+      }
     }
 
     function removeItem(id) {
@@ -728,36 +949,62 @@
     async function submitBatch() {
       if (!state.batch.length) return toast('No assigned entries to submit.');
       const btn = document.getElementById('btnSubmit');
-      btn.disabled = true; btn.textContent = 'Saving...';
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const rows = state.batch.map(b => ({
+        code: b.code,
+        person: b.stitcher,
+        qty: b.qty,
+        dt: b.dt
+      }));
 
       const summaryLines = state.batch.map(b => `${b.code}  ${b.stitcher}  Qty: ${b.qty}`);
       showTempReport(summaryLines.join('\n'));
 
+      if (!navigator.onLine) {
+        const q = getOfflineQueue().concat(rows);
+        setOfflineQueue(q);
+        state.batch = [];
+        renderBatch();
+        toast(`Offline saved (${rows.length} entry). Will auto-sync when online.`, true);
+        btn.disabled = false;
+        btn.textContent = 'Submit';
+        return;
+      }
+
+      const payload = {
+        action: 'submit',
+        department: 'LEATHER DEPARTMENT',
+        userName: state.user,
+        rows: rows
+      };
+
       try {
-        const payload = {
-          action: 'submit',
-          department: 'LEATHER DEPARTMENT',
-          userName: state.user,
-          rows: state.batch.map(b => ({
-            code: b.code,
-            person: b.stitcher,
-            qty: b.qty,
-            dt: b.dt
-          }))
-        };
-        const data = await apiPost(payload);
-        if (!data.ok) {
-          toast(data.error || 'Submit failed.');
+        const data = await callGsAction(payload);
+        if (!data || !data.ok) {
+          toast((data && data.error) || 'Submit failed.');
         } else {
-          toast(`Updated ${data.updated} row(s) in LeatherCutting.`, true);
+          toast(`Updated ${data.updated} row(s) in CuttingSheet.`, true);
           state.batch = [];
+          state.currentCode = '';
+          document.getElementById('rawInput').value = '';
+          document.getElementById('finalCode').value = '';
+          document.getElementById('assignQty').value = 1;
+          document.getElementById('availBar').classList.remove('show');
+          document.getElementById('stitcherBtn').classList.add('locked');
           renderBatch();
-          if (state.currentCode) await lookupCode(state.currentCode);
+          refreshCache();
         }
-      } catch (err) {
-        toast('Submit error: ' + err.message);
+      } catch (_) {
+        const q = getOfflineQueue().concat(rows);
+        setOfflineQueue(q);
+        state.batch = [];
+        renderBatch();
+        toast('Response not confirmed — check CuttingSheet or use Sync.');
       } finally {
-        btn.disabled = false; btn.textContent = 'Submit';
+        btn.disabled = false;
+        btn.textContent = 'Submit';
       }
     }
 
@@ -769,15 +1016,18 @@
     function resetAll() {
       closeScanner();
       state.batch = [];
+      state.history = [];
       state.stitcher = '';
       state.currentCode = '';
       state.date = new Date();
       state.viewY = state.date.getFullYear();
       state.viewM = state.date.getMonth();
+      setOfflineQueue([]);
       document.getElementById('stitcherLabel').innerHTML = `<span style="color:var(--muted);">Select after barcode</span>`;
       setEntryMode('scan');
       renderCal();
       renderBatch();
+      toast('Reset complete including offline sync queue.', true);
     }
 
     function openStitcher() {
@@ -874,7 +1124,7 @@
           document.getElementById('rawInput').value = code;
           await lookupCode(code);
         } else {
-          toast('Excel barcode scan nahi ho saka. Manual ya high-contrast Code 128 use karein.');
+          toast('Could not scan barcode. Use manual entry or high-contrast Code 128.');
         }
       };
       img.src = URL.createObjectURL(file);
@@ -925,7 +1175,17 @@
     }
     function flipCam() { facing = facing === 'environment' ? 'user' : 'environment'; openScanner(); }
 
-    apiPost({ action: 'config' }).catch(() => {});
+    updateOnlineStatus();
+    apiPost({ action: 'config' }, 10000).then(cfg => {
+      if (cfg && cfg.ok) {
+        PIN_REQUIRED = cfg.pinRequired !== false;
+        localStorage.setItem(LS_PIN_REQ, String(PIN_REQUIRED));
+        if (!PIN_REQUIRED) {
+          document.getElementById('deptPrompt').textContent = 'Tap Leather Department to open';
+          enterMainApp(cfg.userName, cfg.employees);
+        }
+      }
+    }).catch(() => {});
   </script>
 </body>
 </html>
