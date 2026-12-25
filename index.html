@@ -391,16 +391,17 @@
     async function refreshCache() {
       if (!navigator.onLine) return renderAvailBar();
       try {
-        const data = await apiPost({ action: 'syncCache' }, 25000, 0);
+        const data = await apiPost({ action: 'syncCache', forceRefresh: true, ts: Date.now() }, 25000, 0);
         if (data && data.ok) {
           if (Array.isArray(data.employees)) {
             STITCHERS = data.employees;
             localStorage.setItem(LS_EMPLOYEES, JSON.stringify(STITCHERS));
           }
-          if (data.barcodes) {
+          if (data.barcodes && typeof data.barcodes === 'object') {
             state.codeMeta = data.barcodes;
             localStorage.setItem(LS_BARCODES, JSON.stringify(data.barcodes));
             renderAvailBar();
+            clampAssignQty();
           }
         }
       } catch (_) {}
@@ -547,33 +548,29 @@
         state.codeMeta[clean] = hit;
         renderAvailBar();
         clampAssignQty();
-        if (navigator.onLine) {
-          apiPost({ action: 'barcodeInfo', code: clean }, 20000, 0).then(data => {
-            if (data && data.ok) {
-              state.codeMeta[clean] = data;
-              localStorage.setItem(LS_BARCODES, JSON.stringify(state.codeMeta));
-              if (state.currentCode === clean) { renderAvailBar(); clampAssignQty(); }
-            }
-          }).catch(() => {});
-        }
-        return;
+      } else {
+        const bar = document.getElementById('availBar');
+        bar.classList.add('show'); bar.classList.remove('warn');
+        document.getElementById('availText').textContent = 'Checking sheet...';
       }
 
-      const bar = document.getElementById('availBar');
-      bar.classList.add('show'); bar.classList.remove('warn');
-      document.getElementById('availText').textContent = 'Checking sheet...';
       if (navigator.onLine) {
         try {
-          const data = await apiPost({ action: 'barcodeInfo', code: clean }, 20000, 0);
+          const data = await apiPost({ action: 'barcodeInfo', code: clean, forceRefresh: true, ts: Date.now() }, 15000, 0);
           if (data && data.ok) {
             state.codeMeta[clean] = data;
             localStorage.setItem(LS_BARCODES, JSON.stringify(state.codeMeta));
-            renderAvailBar(); clampAssignQty(); return;
+            if (state.currentCode === clean) { renderAvailBar(); clampAssignQty(); }
+            return;
           }
         } catch (_) {}
       }
-      bar.classList.add('warn');
-      document.getElementById('availText').textContent = 'Offline/slow: Sync cache or verify code';
+
+      if (!hit) {
+        const bar = document.getElementById('availBar');
+        bar.classList.add('show', 'warn');
+        document.getElementById('availText').textContent = 'Offline/slow: Sync cache or verify code';
+      }
     }
 
     function setEntryMode(mode) {
