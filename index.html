@@ -422,8 +422,10 @@
     const LS_EMPLOYEES = 'TRESCON_EMPLOYEES_CACHE';
     const LS_BARCODES = 'TRESCON_CUTTING_CACHE';
     const LS_QUEUE = 'TRESCON_OFFLINE_QUEUE';
+    const LS_SENT_KEYS = 'TRESCON_SENT_KEYS_V1';
     const LS_PIN_REQ = 'TRESCON_PIN_REQUIRED';
     const LS_USER = 'TRESCON_LAST_USER';
+    const LS_LOCAL_BATCH = 'TRESCON_LOCAL_BATCH_V2';
 
     function resolveWebhookUrl() {
       const fromQuery = new URLSearchParams(window.location.search).get('exec') || '';
@@ -449,7 +451,7 @@
       date: new Date(),
       viewY: new Date().getFullYear(),
       viewM: new Date().getMonth(),
-      batch: [],
+      batch: JSON.parse(localStorage.getItem(LS_LOCAL_BATCH) || '[]'),
       history: []
     };
 
@@ -459,6 +461,20 @@
     const fmtDT = d => `${pad(d.getDate())}-${MONTHS[d.getMonth()]}-${d.getFullYear()}`;
     const initials = n => n.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
     const normCode = c => String(c || '').trim().replace(/\s+/g, '');
+    const rowKey = r => `${normCode(r.code)}|${String(r.person || '').trim()}|${String(r.dt || '').trim()}|${parseInt(r.qty, 10) || 0}`;
+
+    function getSentKeys() {
+      try { return JSON.parse(localStorage.getItem(LS_SENT_KEYS) || '[]'); } catch (_) { return []; }
+    }
+    function addSentKeys(rows) {
+      const set = new Set(getSentKeys());
+      rows.forEach(r => set.add(rowKey(r)));
+      localStorage.setItem(LS_SENT_KEYS, JSON.stringify(Array.from(set).slice(-500)));
+    }
+
+    function saveLocalBatch() {
+      localStorage.setItem(LS_LOCAL_BATCH, JSON.stringify(state.batch));
+    }
 
     function updateOnlineStatus() {
       const pill = document.getElementById('netPill');
@@ -534,7 +550,10 @@
     }
 
     async function refreshCache() {
-      if (!navigator.onLine) return;
+      if (!navigator.onLine) {
+        renderAvailBar();
+        return;
+      }
       try {
         const data = await apiPost({ action: 'syncCache' }, 15000);
         if (data && data.ok) {
@@ -555,12 +574,20 @@
       const queue = getOfflineQueue();
       if (!queue.length) return;
       if (!navigator.onLine) return toast('Offline now. Sync when back online.');
+      const sentSet = new Set(getSentKeys());
+      const uniqueQueue = queue.filter(r => !sentSet.has(rowKey(r)));
+      if (!uniqueQueue.length) {
+        setOfflineQueue([]);
+        toast('Duplicate offline entries cleared.', true);
+        return;
+      }
       const btn = document.getElementById('btnSyncQueue');
       btn.disabled = true;
       btn.textContent = 'Syncing...';
       try {
-        const res = await apiPost({ action: 'submit', department: 'LEATHER DEPARTMENT', userName: state.user, rows: queue }, 15000);
+        const res = await apiPost({ action: 'submit', department: 'LEATHER DEPARTMENT', userName: state.user, rows: uniqueQueue }, 15000);
         if (res && res.ok) {
+          addSentKeys(uniqueQueue);
           setOfflineQueue([]);
           toast(`Synced ${res.updated} offline row(s) to CuttingSheet.`, true);
           refreshCache();
@@ -613,14 +640,18 @@
       closePinModal();
       document.getElementById('deptScreen').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
-      resetAll();
+      if (!state.batch.length && localStorage.getItem(LS_LOCAL_BATCH)) {
+        try { state.batch = JSON.parse(localStorage.getItem(LS_LOCAL_BATCH) || '[]'); } catch (_) {}
+      }
+      renderCal();
+      renderBatch();
       updateQueueBadge();
       refreshCache();
       flushOfflineQueue();
     }
 
     function handleDeptClick() {
-      if (!PIN_REQUIRED) {
+      if (!PIN_REQUIRED || !navigator.onLine) {
         enterMainApp(state.user, STITCHERS);
       } else {
         openPinModal();
@@ -721,21 +752,6 @@
         return;
       }
 
-      const hit = findCachedMeta(clean);
-      if (hit) {
-        state.codeMeta[clean] = hit;
-        renderAvailBar();
-        clampAssignQty();
-        return;
-      }
-
-      const bar = document.getElementById('availBar');
-      bar.classList.add('show');
-      bar.classList.remove('warn');
-      document.getElementById('availText').textContent = 'Checking cache / sheet...';
-      document.getElementById('availMeta').textContent = '';
-      document.getElementById('availDetails').textContent = '';
-
       if (navigator.onLine) {
         try {
           const data = await apiPost({ action: 'barcodeInfo', code: clean }, 12000);
@@ -749,8 +765,20 @@
         } catch (_) {}
       }
 
+      const hit = findCachedMeta(clean);
+      if (hit) {
+        state.codeMeta[clean] = hit;
+        renderAvailBar();
+        clampAssignQty();
+        return;
+      }
+
+      const bar = document.getElementById('availBar');
+      bar.classList.add('show');
       bar.classList.add('warn');
       document.getElementById('availText').textContent = 'Slow/offline: Sync cache or verify code';
+      document.getElementById('availMeta').textContent = '';
+      document.getElementById('availDetails').textContent = '';
     }
 
     function setEntryMode(mode) {
@@ -789,14 +817,7 @@
       document.getElementById('finalCode').value = val;
       clearTimeout(lookupTimer);
       const clean = normCode(val);
-      const hit = clean ? findCachedMeta(clean) : null;
-      if (hit) {
-        state.currentCode = clean;
-        state.codeMeta[clean] = hit;
-        document.getElementById('stitcherBtn').classList.remove('locked');
-        renderAvailBar();
-        clampAssignQty();
-      } else if (clean.length >= 4) {
+      if (clean.length >= 4) {
         lookupTimer = setTimeout(() => lookupCode(clean), 350);
       } else {
         state.currentCode = '';
@@ -884,6 +905,7 @@
           qty
         });
       }
+      saveLocalBatch();
       renderBatch();
 
       const remAfter = remainingForCode(code);
@@ -909,6 +931,7 @@
     function removeItem(id) {
       state.history.push(JSON.parse(JSON.stringify(state.batch)));
       state.batch = state.batch.filter(b => b.id !== id);
+      saveLocalBatch();
       renderBatch();
       renderAvailBar();
     }
@@ -916,6 +939,7 @@
     function undoBatch() {
       if (!state.history.length) return;
       state.batch = state.history.pop();
+      saveLocalBatch();
       renderBatch();
       renderAvailBar();
     }
@@ -947,77 +971,75 @@
     }
 
     async function submitBatch() {
-  if (!state.batch.length) return toast('No assigned entries to submit.');
-  const btn = document.getElementById('btnSubmit');
-  btn.disabled = true;
-  btn.textContent = 'Saving...';
+      if (!state.batch.length) return toast('No assigned entries to submit.');
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
 
-  const rows = state.batch.map(b => ({
-    code: b.code,
-    person: b.stitcher,
-    qty: b.qty,
-    dt: b.dt
-  }));
+      const rows = state.batch.map(b => ({
+        code: b.code,
+        person: b.stitcher,
+        qty: b.qty,
+        dt: b.dt
+      }));
 
-  const summaryLines = state.batch.map(b => `${b.code}  ${b.stitcher}  Qty: ${b.qty}`);
-  showTempReport(summaryLines.join('\n'));
+      const summaryLines = state.batch.map(b => `${b.code}  ${b.stitcher}  Qty: ${b.qty}`);
+      showTempReport(summaryLines.join('\n'));
 
-  if (!navigator.onLine) {
-    const q = getOfflineQueue().concat(rows);
-    setOfflineQueue(q);
-    state.batch = [];
-    renderBatch();
-    toast(`Offline saved (${rows.length} entry). Will auto-sync when online.`, true);
-    btn.disabled = false;
-    btn.textContent = 'Submit';
-    return;
-  }
+      const sentSet = new Set(getSentKeys());
+      const uniqueRows = rows.filter(r => !sentSet.has(rowKey(r)));
 
-  const payload = {
-    action: 'submit',
-    department: 'LEATHER DEPARTMENT',
-    userName: state.user,
-    rows: rows
-  };
+      if (!navigator.onLine) {
+        const existingQ = getOfflineQueue();
+        const merged = existingQ.concat(uniqueRows.filter(r => !existingQ.some(o => rowKey(o) === rowKey(r))));
+        setOfflineQueue(merged);
+        localStorage.removeItem(LS_LOCAL_BATCH);
+        state.batch = [];
+        renderBatch();
+        toast('Offline saved. Will auto-sync when online.', true);
+        btn.disabled = false;
+        btn.textContent = 'Submit';
+        return;
+      }
 
-  async function sendOnce() {
-    try {
-      return await callGsAction(payload);
-    } catch (_) {
-      return await apiPost(payload, 20000);
+      const payload = {
+        action: 'submit',
+        department: 'LEATHER DEPARTMENT',
+        userName: state.user,
+        rows: uniqueRows
+      };
+
+      try {
+        const data = await apiPost(payload, 15000);
+        if (!data || !data.ok) {
+          toast((data && data.error) || 'Submit failed.');
+        } else {
+          addSentKeys(uniqueRows);
+          toast(`Updated ${data.updated} row(s) in CuttingSheet.`, true);
+          state.batch = [];
+          localStorage.removeItem(LS_LOCAL_BATCH);
+          state.currentCode = '';
+          document.getElementById('rawInput').value = '';
+          document.getElementById('finalCode').value = '';
+          document.getElementById('assignQty').value = 1;
+          document.getElementById('availBar').classList.remove('show');
+          document.getElementById('stitcherBtn').classList.add('locked');
+          renderBatch();
+          refreshCache();
+        }
+      } catch (_) {
+        const existingQ = getOfflineQueue();
+        const merged = existingQ.concat(uniqueRows.filter(r => !existingQ.some(o => rowKey(o) === rowKey(r))));
+        setOfflineQueue(merged);
+        localStorage.removeItem(LS_LOCAL_BATCH);
+        state.batch = [];
+        renderBatch();
+        toast('Response not confirmed — check CuttingSheet or use Sync.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit';
+      }
     }
-  }
-
-  try {
-    let data = await sendOnce();
-    if (!data || !data.ok) {
-      data = await sendOnce();
-    }
-    if (!data || !data.ok) {
-      toast((data && data.error) || 'Submit failed.');
-    } else {
-      toast(`Updated ${data.updated} row(s) in CuttingSheet.`, true);
-      state.batch = [];
-      state.currentCode = '';
-      document.getElementById('rawInput').value = '';
-      document.getElementById('finalCode').value = '';
-      document.getElementById('assignQty').value = 1;
-      document.getElementById('availBar').classList.remove('show');
-      document.getElementById('stitcherBtn').classList.add('locked');
-      renderBatch();
-      refreshCache();
-    }
-  } catch (_) {
-    const q = getOfflineQueue().concat(rows);
-    setOfflineQueue(q);
-    state.batch = [];
-    renderBatch();
-    toast('Response not confirmed — check CuttingSheet or use Sync.');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Submit';
-  }
-}
 
     function copyReport() {
       const txt = state.batch.map(b => `${b.code}  ${b.stitcher}  Qty: ${b.qty}`).join('\n');
@@ -1034,6 +1056,7 @@
       state.viewY = state.date.getFullYear();
       state.viewM = state.date.getMonth();
       setOfflineQueue([]);
+      localStorage.removeItem(LS_LOCAL_BATCH);
       document.getElementById('stitcherLabel').innerHTML = `<span style="color:var(--muted);">Select after barcode</span>`;
       setEntryMode('scan');
       renderCal();
