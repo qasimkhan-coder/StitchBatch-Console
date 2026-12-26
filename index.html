@@ -130,7 +130,7 @@ body{min-height:100vh;display:flex;align-items:flex-start;justify-content:center
 <div class="icon-tile">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l3 2 3 4-3 2-1-2v12H7V9L6 11 3 9l3-4 3-2z"></path><line x1="12" y1="6" x2="12" y2="21"></line><path d="M9 3l3 3 3-3"></path></svg>
 </div>
-<div class="dept-text"><h2>Cutting Department</h2><p>Cutting &amp; issuing access</p></div>
+<div class="dept-text"><h2>Cutting Department</div>
 <div class="chevron">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
 </div>
@@ -862,7 +862,7 @@ localStorage.setItem(LS_PIN_REQ,String(PIN_REQUIRED));
 if(!PIN_REQUIRED){
 const dp=document.getElementById('deptPrompt');
 if(dp)dp.textContent='Tap Leather Department to open';
-enterMainApp(cfg.userName,cfg.employees);
+
 }
 }
 }).catch(()=>{});
