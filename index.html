@@ -12,22 +12,26 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:'DM Sans',sans-serif;}
 body{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:20px 14px;color:var(--ink);background:radial-gradient(at 0% 0%,#fed7aa 0px,transparent 50%),radial-gradient(at 100% 0%,#bae6fd 0px,transparent 50%),radial-gradient(at 100% 100%,#bbf7d0 0px,transparent 50%),radial-gradient(at 0% 100%,#fde68a 0px,transparent 50%),var(--bg);}
 .card-shell{width:100%;max-width:490px;background:rgba(255,255,255,0.92);backdrop-filter:blur(20px);border-radius:32px;padding:24px 20px 22px;border:1px solid rgba(255,255,255,0.92);box-shadow:0 24px 55px rgba(15,23,42,0.12);}
-.top-bar,.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px;flex-wrap:wrap;}
+.top-bar,.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:8px;flex-wrap:wrap;}
 .brand{display:flex;align-items:center;gap:12px;}
-.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.brand h1,.title{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:800;}
-.brand p{font-size:12px;color:var(--muted);font-weight:600;}
-.pill-live{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11px;font-weight:700;}
+.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 8px 18px rgba(234,88,12,0.28);}
+.brand h1,.title{font-family:'Plus Jakarta Sans',sans-serif;font-size:19px;font-weight:800;letter-spacing:-0.3px;}
+.brand p{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:1px;}
+.pill-live{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;}
+.pill-live .dot{width:7px;height:7px;border-radius:50%;background:#16a34a;flex-shrink:0;}
 .pill-live.offline{background:#fef3c7;color:#b45309;}
-.prompt-box{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#f8fafc;border:1px solid var(--line);font-size:12.5px;color:#475569;margin-bottom:18px;}
-.section-row{display:flex;justify-content:space-between;padding:0 4px;margin-bottom:10px;font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;}
-.dept{width:100%;display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:20px;background:#fff;border:1px solid var(--line);cursor:pointer;text-align:left;}
-.icon-tile{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#f97316,#ea580c);}
-.dept-text{flex:1;}
-.dept-text h2{font-size:15.5px;font-weight:700;}
-.dept-text p{font-size:12px;color:var(--muted);}
-.chevron{width:34px;height:34px;border-radius:11px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;}
-.footer{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:11.5px;color:var(--muted);}
+.pill-live.offline .dot{background:#d97706;}
+.section-row{display:flex;justify-content:space-between;align-items:center;padding:0 2px;margin-bottom:10px;font-size:11px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:#64748b;}
+.dept{width:100%;display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:20px;background:#fff;border:1px solid #fdba74;cursor:pointer;text-align:left;box-shadow:0 4px 14px rgba(249,115,22,0.08);transition:transform 0.15s ease,box-shadow 0.15s ease,border-color 0.15s ease;}
+.dept:hover{border-color:#fb923c;box-shadow:0 6px 18px rgba(249,115,22,0.14);transform:translateY(-1px);}
+.dept:active{transform:translateY(0);}
+.icon-tile{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#ea580c;background:#fff1e6;flex-shrink:0;}
+.dept-text{flex:1;min-width:0;}
+.dept-text h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;color:var(--ink);}
+.dept-text p{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px;}
+.chevron{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 10px rgba(234,88,12,0.25);}
+.footer{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:12px;font-weight:600;color:#475569;display:flex;align-items:center;justify-content:center;gap:4px;}
+.heart{color:#ef4444;display:inline-flex;align-items:center;}
 .dept-badge{font-size:11px;font-weight:700;color:var(--primary);background:#ffedd5;padding:4px 9px;border-radius:999px;}
 .section{background:#f8fafc;border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;}
 .section.scan-zone{background:linear-gradient(155deg,#fff7ed,#ffffff);border:1.5px dashed #fb923c;padding:10px 12px;}
@@ -114,19 +118,24 @@ body{min-height:100vh;display:flex;align-items:flex-start;justify-content:center
 <div id="deptScreen">
 <div class="top-bar">
 <div class="brand">
-<div class="logo">T</div>
+<div class="logo">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"></path><path d="M4 20V10l5 3v-3l5 3V8l6 3v9"></path><path d="M16 8V4h2v4"></path><rect x="7" y="15" width="2" height="2"></rect><rect x="12" y="15" width="2" height="2"></rect></svg>
+</div>
 <div><h1>Trescon Ent.</h1><p>Leather Department</p></div>
 </div>
-<div class="pill-live" id="netPill">Online</div>
+<div class="pill-live" id="netPill"><span class="dot"></span><span id="netText">Online</span></div>
 </div>
-<div class="prompt-box"><span id="deptPrompt">Tap Leather Department to sign in</span></div>
-<div class="section-row"><span>Active Department</span><span>1 Available</span></div>
+<div class="section-row"><span>Select Department</span><span>1 Active</span></div>
 <button class="dept" type="button" onclick="handleDeptClick()">
-<div class="icon-tile">✓</div>
-<div class="dept-text"><h2>Leather Department</h2><p>Cutting &amp; issuing access</p></div>
-<div class="chevron">›</div>
+<div class="icon-tile">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l3 2 3 4-3 2-1-2v12H7V9L6 11 3 9l3-4 3-2z"></path><line x1="12" y1="6" x2="12" y2="21"></line><path d="M9 3l3 3 3-3"></path></svg>
+</div>
+<div class="dept-text"><h2>Cutting Department</h2><p>Cutting &amp; issuing access</p></div>
+<div class="chevron">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+</div>
 </button>
-<div class="footer">Trescon Enterprises • Leather Dept.</div>
+<div class="footer">Created with <span class="heart"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span> by Qasim Abdulhaq Khan</div>
 </div>
 <div id="mainApp" style="display:none;">
 <div class="topbar">
@@ -331,7 +340,8 @@ localStorage.setItem(LS_SENT_KEYS,JSON.stringify(Array.from(set).slice(-500)));
 function saveLocalBatch(){localStorage.setItem(LS_LOCAL_BATCH,JSON.stringify(state.batch));}
 function updateOnlineStatus(){
 const pill=document.getElementById('netPill');
-pill.textContent=navigator.onLine?'Online':'Offline';
+const txt=document.getElementById('netText');
+if(txt)txt.textContent=navigator.onLine?'Online':'Offline';
 pill.classList.toggle('offline',!navigator.onLine);
 updateQueueBadge();
 }
@@ -849,7 +859,11 @@ apiPost({action:'config'},15000,0).then(cfg=>{
 if(cfg&&cfg.ok){
 PIN_REQUIRED=cfg.pinRequired!==false;
 localStorage.setItem(LS_PIN_REQ,String(PIN_REQUIRED));
-if(!PIN_REQUIRED){document.getElementById('deptPrompt').textContent='Tap Leather Department to open';enterMainApp(cfg.userName,cfg.employees);}
+if(!PIN_REQUIRED){
+const dp=document.getElementById('deptPrompt');
+if(dp)dp.textContent='Tap Leather Department to open';
+enterMainApp(cfg.userName,cfg.employees);
+}
 }
 }).catch(()=>{});
 </script>
