@@ -751,7 +751,7 @@ closeScanner();document.getElementById('scanModal').classList.add('show');docume
 try{
 stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});
 const video=document.getElementById('video');video.srcObject=stream;await video.play();scanning=true;
-document.getElementById('scanStatus').textContent='Scanning continuously — tap Stop when done';
+document.getElementById('scanStatus').textContent='Scanning...';
 const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
 const loop=async()=>{
 if(!scanning)return;
@@ -759,13 +759,12 @@ if(video.readyState>=2&&video.videoWidth){
 canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0);
 const code=await decodeCanvasWithFallbacks(canvas);
 if(code){
-const now=Date.now();
-if(code!==lastScannedCode||now-lastScannedAt>1500){
-lastScannedCode=code;lastScannedAt=now;playScanSound();
+playScanSound();
 document.getElementById('rawInput').value=code;
-document.getElementById('scanStatus').textContent=`Scanned: ${code}`;
-await lookupCode(code);autoAddScannedCode(code);
-}
+closeScanner();
+await lookupCode(code);
+autoAddScannedCode(code);
+return;
 }
 }
 raf=requestAnimationFrame(loop);
