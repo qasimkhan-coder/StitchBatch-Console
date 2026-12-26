@@ -623,8 +623,13 @@ async function pushManualCode(){
 const code=normCode(document.getElementById('rawInput').value||document.getElementById('finalCode').value);
 if(!code)return;
 playScanSound();
+if(findCachedMeta(code)){
+lookupCode(code);
+autoAddScannedCode(code);
+}else{
 await lookupCode(code);
 autoAddScannedCode(code);
+}
 document.getElementById('rawInput').value='';
 document.getElementById('finalCode').value='';
 }
@@ -784,7 +789,12 @@ img.onload=async()=>{
 const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
 canvas.getContext('2d').drawImage(img,0,0);
 const code=await decodeCanvasWithFallbacks(canvas);
-if(code){playScanSound();document.getElementById('rawInput').value=code;await lookupCode(code);autoAddScannedCode(code);}
+if(code){
+playScanSound();
+document.getElementById('rawInput').value=code;
+if(findCachedMeta(normCode(code))){lookupCode(code);autoAddScannedCode(code);}
+else{await lookupCode(code);autoAddScannedCode(code);}
+}
 else toast('Could not scan barcode.');
 };
 img.src=URL.createObjectURL(file);
@@ -805,8 +815,8 @@ if(code){
 playScanSound();
 document.getElementById('rawInput').value=code;
 closeScanner();
-await lookupCode(code);
-autoAddScannedCode(code);
+if(findCachedMeta(normCode(code))){lookupCode(code);autoAddScannedCode(code);}
+else{await lookupCode(code);autoAddScannedCode(code);}
 return;
 }
 }
